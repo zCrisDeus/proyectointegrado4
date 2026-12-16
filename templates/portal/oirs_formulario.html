@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Solicitud OIRS – DSM Padre Las Casas{% endblock %}
+
+{% block content %}
+<section class="form-section" style="background: var(--dsm-gris-claro);">
+    <div class="container">
+        <div class="form-container">
+            <div class="text-center mb-4">
+                <div style="width:60px; height:60px; background: var(--dsm-azul-cielo); color: var(--dsm-azul-primario); border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 12px;">
+                    <i class="bi bi-file-earmark-text"></i>
+                </div>
+                <h2 data-i18n="oirs-title">Ingresar Solicitud OIRS</h2>
+                <p class="form-subtitle">
+                    <span data-i18n="oirs-sub">Oficina de Informaciones, Reclamos y Sugerencias.</span><br>
+                    <span class="text-muted small"><span data-i18n="oirs-deadline">Plazo legal de respuesta:</span> <strong data-i18n="oirs-deadline-b">15 días hábiles</strong></span>
+                </p>
+            </div>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                <div class="row g-3">
+                    <!-- Tipo de solicitud -->
+                    <div class="col-12">
+                        <label class="form-label"><span data-i18n="oirs-label-tipo">{{ form.tipo.label }}</span> <span class="text-danger">*</span></label>
+                        {{ form.tipo }}
+                        {% if form.tipo.errors %}
+                        <div class="text-danger small mt-1">{{ form.tipo.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Nombre -->
+                    <div class="col-md-6">
+                        <label class="form-label"><span data-i18n="oirs-label-nombre">{{ form.nombre_solicitante.label }}</span> <span class="text-danger">*</span></label>
+                        {{ form.nombre_solicitante }}
+                        {% if form.nombre_solicitante.errors %}
+                        <div class="text-danger small mt-1">{{ form.nombre_solicitante.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- RUT -->
+                    <div class="col-md-6">
+                        <label class="form-label"><span data-i18n="oirs-label-rut">{{ form.rut_solicitante.label }}</span></label>
+                        {{ form.rut_solicitante }}
+                    </div>
+
+                    <!-- Email -->
+                    <div class="col-md-6">
+                        <label class="form-label"><span data-i18n="oirs-label-email">{{ form.email_solicitante.label }}</span></label>
+                        {{ form.email_solicitante }}
+                    </div>
+
+                    <!-- Teléfono -->
+                    <div class="col-md-6">
+                        <label class="form-label"><span data-i18n="oirs-label-telefono">{{ form.telefono_solicitante.label }}</span></label>
+                        {{ form.telefono_solicitante }}
+                    </div>
+
+                    <!-- Establecimiento -->
+                    <div class="col-12">
+                        <label class="form-label"><span data-i18n="oirs-label-establecimiento">{{ form.establecimiento.label }}</span></label>
+                        {{ form.establecimiento }}
+                    </div>
+
+                    <!-- Asunto -->
+                    <div class="col-12">
+                        <label class="form-label"><span data-i18n="oirs-label-asunto">{{ form.asunto.label }}</span> <span class="text-danger">*</span></label>
+                        {{ form.asunto }}
+                        {% if form.asunto.errors %}
+                        <div class="text-danger small mt-1">{{ form.asunto.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Descripción -->
+                    <div class="col-12">
+                        <label class="form-label"><span data-i18n="oirs-label-descripcion">{{ form.descripcion.label }}</span> <span class="text-danger">*</span></label>
+                        {{ form.descripcion }}
+                        {% if form.descripcion.errors %}
+                        <div class="text-danger small mt-1">{{ form.descripcion.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn-dsm-primary w-100">
+                        <i class="bi bi-send"></i> <span data-i18n="oirs-submit">Enviar Solicitud</span>
+                    </button>
+                </div>
+
+                <p class="text-muted small text-center mt-3">
+                    <i class="bi bi-shield-check me-1"></i>
+                    <span data-i18n="oirs-privacy">Sus datos son tratados conforme a la Ley 19.628 de Protección de Datos Personales.</span>
+                </p>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

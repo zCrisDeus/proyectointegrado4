@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Error del servidor – DSM Padre Las Casas{% endblock %}
+
+{% block content %}
+<section class="error-page">
+    <div class="container">
+        <div class="error-card">
+            <div class="error-icon"><i class="bi bi-exclamation-triangle"></i></div>
+            <div class="error-code">500</div>
+            <h1>Ocurrió un problema inesperado</h1>
+            <p>
+                El portal no pudo completar la operación.
+                Intente nuevamente en unos minutos; su solicitud no se perdió
+                si ya recibió un número de folio.
+            </p>
+
+            <div class="error-actions">
+                <a href="{% url 'inicio' %}" class="btn-dsm-primary">
+                    <i class="bi bi-house"></i> Volver al inicio
+                </a>
+                <a href="{% url 'contacto' %}" class="btn-dsm-outline">
+                    <i class="bi bi-telephone"></i> Contacto
+                </a>
+            </div>
+
+            <div class="error-help">
+                Si el problema continúa, informe al
+                <a href="{% url 'contacto' %}">Departamento de Salud Municipal</a>
+                o llame al <a href="tel:+56452590100">45 2 590 100</a>.
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

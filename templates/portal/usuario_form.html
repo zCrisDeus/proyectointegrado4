@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if modo == 'crear' %}Nuevo Usuario{% else %}Editar Usuario{% endif %} – DSM Padre Las Casas{% endblock %}
+
+{% block content %}
+<section class="form-section" style="background: var(--dsm-gris-claro); min-height: calc(100vh - 200px);">
+    <div class="container">
+        <div class="form-container" style="max-width: 860px;">
+            <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-3">
+                <div>
+                    <h2>
+                        <i class="bi {% if modo == 'crear' %}bi-person-plus{% else %}bi-person-gear{% endif %} me-2"></i>
+                        {% if modo == 'crear' %}Crear nuevo usuario{% else %}Editar usuario{% endif %}
+                    </h2>
+                    <p class="form-subtitle mb-0">
+                        {% if modo == 'crear' %}
+                        Complete los datos para habilitar el acceso de un funcionario al portal.
+                        {% else %}
+                        Actualice los datos de <strong>{{ usuario_obj.username }}</strong> y su perfil de acceso.
+                        {% endif %}
+                    </p>
+                </div>
+                <span class="role-badge role-dsm">
+                    <i class="bi bi-shield-lock me-1"></i> Solo administrador
+                </span>
+            </div>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger" role="alert">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                <h5 class="form-section-title"><i class="bi bi-person-vcard me-2"></i>Datos personales</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        {% include 'portal/_form_field.html' with field=form.first_name %}
+                    </div>
+                    <div class="col-md-6">
+                        {% include 'portal/_form_field.html' with field=form.last_name %}
+                    </div>
+                    <div class="col-md-6">
+                        {% include 'portal/_form_field.html' with field=form.email %}
+                    </div>
+                    <div class="col-md-6">
+                        {% include 'portal/_form_field.html' with field=form.telefono %}
+                    </div>
+                </div>
+
+                <h5 class="form-section-title mt-3"><i class="bi bi-shield-lock me-2"></i>Acceso al portal</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        {% include 'portal/_form_field.html' with field=form.username %}
+                    </div>
+                    <div class="col-md-6">
+                        {% include 'portal/_form_field.html' with field=form.rol %}
+                    </div>
+                    <div class="col-md-6">
+                        {% include 'portal/_form_field.html' with field=form.establecimiento %}
+                    </div>
+                    {% if modo == 'editar' %}
+                    <div class="col-md-6 d-flex align-items-center">
+                        <div class="form-check mt-3">
+                            {{ form.is_active }}
+                            <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                                {{ form.is_active.label }}
+                            </label>
+                            {% for error in form.is_active.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if modo == 'crear' %}
+                <h5 class="form-section-title mt-3"><i class="bi bi-key me-2"></i>Contraseña inicial</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        {% include 'portal/_form_field.html' with field=form.password1 %}
+                    </div>
+                    <div class="col-md-6">
+                        {% include 'portal/_form_field.html' with field=form.password2 %}
+                    </div>
+                </div>
+                <div class="alert alert-dsm alert-info small mb-4">
+                    <i class="bi bi-info-circle me-2"></i>
+                    La contraseña debe tener al menos 8 caracteres y no puede ser completamente numérica.
+                    El funcionario podrá cambiarla más adelante desde el administrador.
+                </div>
+                {% endif %}
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4 pt-3 border-top">
+                    <small class="text-muted">
+                        <i class="bi bi-shield-check me-1"></i>
+                        Los roles CESFAM solo verán la información de su establecimiento.
+                    </small>
+                    <div class="d-flex gap-2">
+                        {% if modo == 'crear' %}
+                        <button type="button" class="btn-dsm-outline" data-bs-toggle="modal" data-bs-target="#modalCancelarUsuario">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </button>
+                        {% else %}
+                        <a href="{% url 'usuarios_lista' %}" class="btn-dsm-outline">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                        {% endif %}
+                        <button type="submit" class="btn-dsm-primary">
+                            <i class="bi bi-check-circle"></i>
+                            {% if modo == 'crear' %}Crear usuario{% else %}Guardar cambios{% endif %}
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+{% if modo == 'crear' %}
+<div class="modal fade" id="modalCancelarUsuario" tabindex="-1" aria-labelledby="modalCancelarLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: var(--dsm-radius); border: none;">
+            <div class="modal-header" style="background: var(--dsm-rojo); color: #fff;">
+                <h5 class="modal-title" id="modalCancelarLabel">
+                    <i class="bi bi-exclamation-triangle me-2"></i>¿Seguro que desea cancelar?
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="mb-2">Se perderán todos los datos que haya ingresado para crear el nuevo usuario.</p>
+                <p class="text-muted small mb-0">Si cancela ahora, tendrá que escribir todo nuevamente.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No, continuar</button>
+                <a href="{% url 'usuarios_lista' %}" class="btn btn-danger">Sí, cancelar</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

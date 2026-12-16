@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+
+{% block title %}Gestión de Usuarios – DSM Padre Las Casas{% endblock %}
+
+{% block content %}
+<section class="dashboard-section" style="background: var(--dsm-gris-claro); min-height: calc(100vh - 200px);">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+            <div>
+                <h2 style="font-weight: 800; color: var(--dsm-azul-oscuro);">
+                    <i class="bi bi-people me-2"></i>Gestión de Usuarios
+                </h2>
+                <p class="text-muted mb-0">
+                    Crea y administra las cuentas de funcionarios del portal.
+                    <span class="badge bg-secondary ms-1">{{ total }} usuario{{ total|pluralize }}</span>
+                </p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{% url 'usuario_crear' %}" class="btn-dsm-green" style="padding: 10px 20px; font-size: 0.9rem;">
+                    <i class="bi bi-person-plus"></i> Nuevo usuario
+                </a>
+                <a href="{% url 'dashboard_funcionario' %}" class="btn-dsm-outline" style="padding: 10px 20px; font-size: 0.9rem;">
+                    <i class="bi bi-arrow-left"></i> Volver al dashboard
+                </a>
+            </div>
+        </div>
+
+        <div class="form-container mb-4" style="max-width: none; padding: 20px 24px;">
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-md-8">
+                    <label class="form-label" for="q">Buscar usuario</label>
+                    <input type="text" name="q" id="q" class="form-control"
+                           value="{{ q }}" placeholder="Nombre, usuario o correo electrónico">
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn-dsm-primary" style="padding: 10px 20px; font-size: 0.9rem;">
+                        <i class="bi bi-search"></i> Buscar
+                    </button>
+                    {% if q %}
+                    <a href="{% url 'usuarios_lista' %}" class="btn-dsm-outline" style="padding: 10px 20px; font-size: 0.9rem;">
+                        Limpiar
+                    </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        <div class="form-container" id="usuarios-tabla" style="max-width: none; padding: 24px;">
+            <div class="table-responsive">
+                <table class="table table-dsm table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="sortable-th">
+                                <a class="sort-link {% if sort_selected and sort == 'usuario' %}active{% endif %}"
+                                   href="?q={{ q|urlencode }}&sort=usuario&dir={% if sort_selected and sort == 'usuario' and dir == 'asc' %}desc{% else %}asc{% endif %}">
+                                    <span>Usuario</span>
+                                    {% if sort_selected and sort == 'usuario' %}
+                                        <span class="sort-caret" aria-hidden="true">{% if dir == 'asc' %}▲{% else %}▼{% endif %}</span>
+                                    {% endif %}
+                                </a>
+                            </th>
+                            <th class="sortable-th">
+                                <a class="sort-link {% if sort_selected and sort == 'nombre' %}active{% endif %}"
+                                   href="?q={{ q|urlencode }}&sort=nombre&dir={% if sort_selected and sort == 'nombre' and dir == 'asc' %}desc{% else %}asc{% endif %}">
+                                    <span>Nombre completo</span>
+                                    {% if sort_selected and sort == 'nombre' %}
+                                        <span class="sort-caret" aria-hidden="true">{% if dir == 'asc' %}▲{% else %}▼{% endif %}</span>
+                                    {% endif %}
+                                </a>
+                            </th>
+                            <th class="sortable-th">
+                                <a class="sort-link {% if sort_selected and sort == 'rol' %}active{% endif %}"
+                                   href="?q={{ q|urlencode }}&sort=rol&dir={% if sort_selected and sort == 'rol' and dir == 'asc' %}desc{% else %}asc{% endif %}">
+                                    <span>Rol</span>
+                                    {% if sort_selected and sort == 'rol' %}
+                                        <span class="sort-caret" aria-hidden="true">{% if dir == 'asc' %}▲{% else %}▼{% endif %}</span>
+                                    {% endif %}
+                                </a>
+                            </th>
+                            <th class="sortable-th">
+                                <a class="sort-link {% if sort_selected and sort == 'establecimiento' %}active{% endif %}"
+                                   href="?q={{ q|urlencode }}&sort=establecimiento&dir={% if sort_selected and sort == 'establecimiento' and dir == 'asc' %}desc{% else %}asc{% endif %}">
+                                    <span>Establecimiento</span>
+                                    {% if sort_selected and sort == 'establecimiento' %}
+                                        <span class="sort-caret" aria-hidden="true">{% if dir == 'asc' %}▲{% else %}▼{% endif %}</span>
+                                    {% endif %}
+                                </a>
+                            </th>
+                            <th class="sortable-th">
+                                <a class="sort-link {% if sort_selected and sort == 'estado' %}active{% endif %}"
+                                   href="?q={{ q|urlencode }}&sort=estado&dir={% if sort_selected and sort == 'estado' and dir == 'asc' %}desc{% else %}asc{% endif %}">
+                                    <span>Estado</span>
+                                    {% if sort_selected and sort == 'estado' %}
+                                        <span class="sort-caret" aria-hidden="true">{% if dir == 'asc' %}▲{% else %}▼{% endif %}</span>
+                                    {% endif %}
+                                </a>
+                            </th>
+                            <th class="sortable-th">
+                                <a class="sort-link {% if sort_selected and sort == 'ultimo_acceso' %}active{% endif %}"
+                                   href="?q={{ q|urlencode }}&sort=ultimo_acceso&dir={% if sort_selected and sort == 'ultimo_acceso' and dir == 'asc' %}desc{% else %}asc{% endif %}">
+                                    <span>Último acceso</span>
+                                    {% if sort_selected and sort == 'ultimo_acceso' %}
+                                        <span class="sort-caret" aria-hidden="true">{% if dir == 'asc' %}▲{% else %}▼{% endif %}</span>
+                                    {% endif %}
+                                </a>
+                            </th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in page_obj %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="user-avatar">{{ u.first_name|default:u.username|slice:":1"|upper }}</span>
+                                    <div>
+                                        <strong>{{ u.username }}</strong>
+                                        {% if u.is_superuser %}
+                                        <span class="badge bg-dark ms-1" title="Superusuario">Admin</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ u.get_full_name|default:"—" }}</td>
+                            <td>
+                                {% if u.perfil %}
+                                <span class="role-badge role-{{ u.perfil.rol|lower }}">
+                                    {{ u.perfil.get_rol_display }}
+                                </span>
+                                {% else %}
+                                <span class="text-muted small">Sin perfil</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if u.perfil.establecimiento %}
+                                    {{ u.perfil.establecimiento.nombre }}
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if u.is_active %}
+                                <span class="status-badge resuelta"><i class="bi bi-check-circle me-1"></i>Activo</span>
+                                {% else %}
+                                <span class="status-badge cerrada"><i class="bi bi-x-circle me-1"></i>Inactivo</span>
+                                {% endif %}
+                            </td>
+                            <td class="small text-muted">
+                                {{ u.last_login|date:"d/m/Y H:i"|default:"Nunca" }}
+                            </td>
+                            <td class="text-end">
+                                <div class="d-flex justify-content-end gap-1">
+                                    <a href="{% url 'usuario_editar' u.pk %}" class="btn btn-sm btn-outline-primary"
+                                       title="Editar usuario">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    {% if u != request.user %}
+                                    <form method="post" action="{% url 'usuario_toggle' u.pk %}" class="d-inline m-0"
+                                          onsubmit="return confirm('¿Seguro que desea {% if u.is_active %}desactivar{% else %}activar{% endif %} al usuario {{ u.username }}?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}"
+                                                title="{% if u.is_active %}Desactivar{% else %}Activar{% endif %} usuario">
+                                            <i class="bi {% if u.is_active %}bi-person-dash{% else %}bi-person-check{% endif %}"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-5">
+                                <i class="bi bi-people display-6 d-block mb-2 opacity-50"></i>
+                                No se encontraron usuarios con ese criterio de búsqueda.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if page_obj.has_other_pages %}
+            <nav class="mt-4" aria-label="Paginación de usuarios">
+                <ul class="pagination justify-content-center mb-0">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?q={{ q|urlencode }}&sort={{ sort }}&dir={{ dir }}&page={{ page_obj.previous_page_number }}">Anterior</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">Anterior</span></li>
+                    {% endif %}
+                    <li class="page-item active">
+                        <span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+                    </li>
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?q={{ q|urlencode }}&sort={{ sort }}&dir={{ dir }}&page={{ page_obj.next_page_number }}">Siguiente</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">Siguiente</span></li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<script>
+(function () {
+    var SCROLL_KEY = 'usuarios_lista_scroll_y';
+    var navEntries = performance.getEntriesByType && performance.getEntriesByType('navigation');
+    var navType = navEntries && navEntries.length ? navEntries[0].type : '';
+    var isReload = navType === 'reload' || (performance.navigation && performance.navigation.type === 1);
+
+    var saved = sessionStorage.getItem(SCROLL_KEY);
+    if (saved !== null) {
+        // Llegamos por clic en orden/paginación: mantener la posición (sin salto al inicio).
+        if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }
+        var y = parseInt(saved, 10) || 0;
+        var restore = function () { window.scrollTo(0, y); };
+        if (document.readyState === 'complete') {
+            restore();
+        } else {
+            window.addEventListener('load', restore, { once: true });
+        }
+        requestAnimationFrame(restore);
+        setTimeout(restore, 60);
+        sessionStorage.removeItem(SCROLL_KEY);
+    } else if (isReload) {
+        // Refresco manual (F5 / Ctrl+Shift+R / botón recargar): volver arriba.
+        if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }
+        window.scrollTo(0, 0);
+        window.addEventListener('load', function () { window.scrollTo(0, 0); }, { once: true });
+        // Ocultar indicadores de orden, pero mantener el orden actual (queda en la URL).
+        document.querySelectorAll('.sort-caret').forEach(function (el) { el.style.display = 'none'; });
+        document.querySelectorAll('.sort-link.active').forEach(function (el) { el.classList.remove('active'); });
+    } else {
+        if ('scrollRestoration' in history) { history.scrollRestoration = 'auto'; }
+    }
+
+    function saveScroll() {
+        sessionStorage.setItem(SCROLL_KEY, String(window.scrollY || window.pageYOffset || 0));
+    }
+
+    // Mantener la posición al ordenar o cambiar de página.
+    document.querySelectorAll('.sort-link, .pagination a.page-link').forEach(function (link) {
+        link.addEventListener('click', saveScroll);
+    });
+})();
+</script>
+{% endblock %}

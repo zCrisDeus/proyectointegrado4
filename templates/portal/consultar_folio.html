@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Consultar Folio – DSM Padre Las Casas{% endblock %}
+
+{% block content %}
+<section class="form-section" style="background: var(--dsm-gris-claro);">
+    <div class="container">
+        <div class="form-container">
+            <div class="text-center mb-4">
+                <div style="width:60px; height:60px; background: var(--dsm-azul-cielo); color: var(--dsm-azul-primario); border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 12px;">
+                    <i class="bi bi-search"></i>
+                </div>
+                <h2 data-i18n="folio-title">Consultar Estado de Solicitud</h2>
+                <p class="form-subtitle" data-i18n="folio-sub">Ingrese su número de folio OIRS para verificar el estado.</p>
+            </div>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label"><span data-i18n="folio-label">{{ form.folio.label }}</span></label>
+                    {{ form.folio }}
+                </div>
+                <button type="submit" class="btn-dsm-primary w-100">
+                    <i class="bi bi-search"></i> <span data-i18n="folio-submit">Buscar Solicitud</span>
+                </button>
+            </form>
+
+            {% if solicitud %}
+            <div class="status-card mt-4">
+                <h5 class="mb-3">
+                    <i class="bi bi-file-earmark-text me-2"></i>
+                    <span data-i18n="folio-heading">Solicitud</span> {{ solicitud.folio }}
+                </h5>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <small class="text-muted d-block" data-i18n="folio-tipo">Tipo</small>
+                        <strong>{{ solicitud.get_tipo_display }}</strong>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-muted d-block" data-i18n="folio-estado">Estado</small>
+                        <span class="status-badge {% if solicitud.estado == 'RECIBIDA' %}recibida{% elif solicitud.estado == 'EN_PROCESO' %}en-proceso{% elif solicitud.estado == 'RESUELTA' %}resuelta{% else %}cerrada{% endif %}">
+                            <i class="bi {% if solicitud.estado == 'RECIBIDA' %}bi-clock{% elif solicitud.estado == 'EN_PROCESO' %}bi-arrow-repeat{% elif solicitud.estado == 'RESUELTA' %}bi-check-circle{% else %}bi-archive{% endif %}"></i>
+                            {% if solicitud.estado == 'RECIBIDA' %}<span data-i18n="status-recibida">Recibida</span>
+                            {% elif solicitud.estado == 'EN_PROCESO' %}<span data-i18n="status-en-proceso">En proceso</span>
+                            {% elif solicitud.estado == 'RESUELTA' %}<span data-i18n="status-resuelta">Resuelta</span>
+                            {% else %}<span data-i18n="status-cerrada">Cerrada</span>{% endif %}
+                        </span>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-muted d-block" data-i18n="folio-fecha">Fecha de ingreso</small>
+                        <strong>{{ solicitud.fecha_creacion|date:"d/m/Y H:i" }}</strong>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-muted d-block" data-i18n="folio-establecimiento">Establecimiento</small>
+                        <strong>{% if solicitud.establecimiento %}{{ solicitud.establecimiento }}{% else %}<span data-i18n="folio-no-estab">No especificado</span>{% endif %}</strong>
+                    </div>
+                    <div class="col-12">
+                        <small class="text-muted d-block" data-i18n="folio-asunto">Asunto</small>
+                        <strong>{{ solicitud.asunto }}</strong>
+                    </div>
+                    {% if solicitud.respuesta %}
+                    <div class="col-12">
+                        <div class="alert alert-dsm alert-success">
+                            <h6><i class="bi bi-chat-left-text me-2"></i><span data-i18n="folio-respuesta">Respuesta:</span></h6>
+                            <p class="mb-0" style="white-space: pre-line;">{{ solicitud.respuesta }}</p>
+                            {% if solicitud.fecha_respuesta %}
+                            <small class="text-muted mt-2 d-block">
+                                <span data-i18n="folio-answered">Respondido el</span> {{ solicitud.fecha_respuesta|date:"d/m/Y" }}
+                                {% if solicitud.respondido_por %} <span data-i18n="folio-by">por</span> {{ solicitud.respondido_por }}{% endif %}
+                            </small>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="col-12">
+                        <small class="text-muted d-block" data-i18n="folio-plazo">Plazo legal de respuesta (15 días hábiles)</small>
+                        <strong>{% if solicitud.fecha_limite %}{{ solicitud.fecha_limite|date:"d/m/Y" }}{% else %}<span data-i18n="folio-no-deadline">Sin plazo definido</span>{% endif %}</strong>
+                        {% if solicitud.esta_vencida %}
+                        <span class="status-badge vencida ms-2" data-i18n="folio-overdue">Plazo vencido</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-12">
+                        <div class="tracking-steps" aria-label="Avance de la solicitud">
+                            <div class="tracking-step
+                                {% if solicitud.estado == 'RECIBIDA' %}active{% else %}complete{% endif %}">
+                                <span data-i18n="status-recibida">Recibida</span>
+                            </div>
+                            <div class="tracking-step
+                                {% if solicitud.estado == 'RECIBIDA' %}pending
+                                {% elif solicitud.estado == 'EN_PROCESO' %}active
+                                {% else %}complete{% endif %}">
+                                <span data-i18n="status-en-proceso">En proceso</span>
+                            </div>
+                            <div class="tracking-step
+                                {% if solicitud.estado == 'RESUELTA' %}active
+                                {% elif solicitud.estado == 'CERRADA' %}complete{% endif %}">
+                                <span data-i18n="status-resuelta">Resuelta</span>
+                            </div>
+                            <div class="tracking-step
+                                {% if solicitud.estado == 'CERRADA' %}active{% endif %}">
+                                <span data-i18n="status-cerrada">Cerrada</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

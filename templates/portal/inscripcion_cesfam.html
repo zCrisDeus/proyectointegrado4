@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}Inscripción CESFAM – DSM Padre Las Casas{% endblock %}
+
+{% block content %}
+<section class="content-page" style="background: var(--dsm-gris-claro);">
+    <div class="container">
+        <div class="page-header">
+            <h1><i class="bi bi-person-plus me-2"></i><span data-i18n="insc-title">Inscripción en CESFAM</span></h1>
+            <p data-i18n="insc-sub">Requisitos y pasos para inscribirse en un Centro de Salud Familiar</p>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            <div class="col-lg-8">
+                <div class="form-container" style="max-width: none;">
+                    <h4 class="mb-3" style="color: var(--dsm-azul-oscuro);">
+                        <i class="bi bi-clipboard-check me-2"></i><span data-i18n="insc-req-title">Requisitos</span>
+                    </h4>
+                    <ul class="info-list">
+                        <li>
+                            <i class="bi bi-check-circle-fill"></i>
+                            <div>
+                                <strong>Cédula de Identidad</strong><br>
+                                <span class="text-muted">Original y vigente del titular y todos los integrantes del grupo familiar.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="bi bi-check-circle-fill"></i>
+                            <div>
+                                <strong>Certificado de domicilio o cuenta de servicio</strong><br>
+                                <span class="text-muted">Documento que acredite domicilio en la comuna de Padre Las Casas.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="bi bi-check-circle-fill"></i>
+                            <div>
+                                <strong>Estar afiliado a FONASA</strong><br>
+                                <span class="text-muted">Tramo A, B, C o D. Puede verificar su previsión en <a href="https://www.fonasa.cl" target="_blank">www.fonasa.cl</a>.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="bi bi-check-circle-fill"></i>
+                            <div>
+                                <strong>Certificado de nacimiento (menores de edad)</strong><br>
+                                <span class="text-muted">Para inscripción de hijos menores de 18 años.</span>
+                            </div>
+                        </li>
+                    </ul>
+
+                    <hr class="my-4">
+
+                    <h4 class="mb-3" style="color: var(--dsm-azul-oscuro);">
+                        <i class="bi bi-signpost-2 me-2"></i><span data-i18n="insc-steps-title">Pasos a seguir</span>
+                    </h4>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="p-3" style="background: var(--dsm-azul-cielo); border-radius: var(--dsm-radius-sm);">
+                                <div class="d-flex align-items-center gap-3 mb-2">
+                                    <span style="width:32px; height:32px; background: var(--dsm-azul-primario); color:#fff; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700;">1</span>
+                                    <strong data-i18n="insc-step1">Reúna los documentos</strong>
+                                </div>
+                                <small class="text-muted" data-i18n="insc-step1-desc">Prepare su cédula, comprobante de domicilio y credencial FONASA.</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3" style="background: var(--dsm-azul-cielo); border-radius: var(--dsm-radius-sm);">
+                                <div class="d-flex align-items-center gap-3 mb-2">
+                                    <span style="width:32px; height:32px; background: var(--dsm-azul-primario); color:#fff; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700;">2</span>
+                                    <strong data-i18n="insc-step2">Acérquese al CESFAM</strong>
+                                </div>
+                                <small class="text-muted" data-i18n="insc-step2-desc">Visite el CESFAM más cercano a su domicilio en horario de atención.</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3" style="background: var(--dsm-verde-claro); border-radius: var(--dsm-radius-sm);">
+                                <div class="d-flex align-items-center gap-3 mb-2">
+                                    <span style="width:32px; height:32px; background: var(--dsm-verde); color:#fff; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700;">3</span>
+                                    <strong data-i18n="insc-step3">Diríjase al SOME</strong>
+                                </div>
+                                <small class="text-muted" data-i18n="insc-step3-desc">En la Oficina SOME realizarán su inscripción y la de su grupo familiar.</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3" style="background: var(--dsm-verde-claro); border-radius: var(--dsm-radius-sm);">
+                                <div class="d-flex align-items-center gap-3 mb-2">
+                                    <span style="width:32px; height:32px; background: var(--dsm-verde); color:#fff; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700;">4</span>
+                                    <strong data-i18n="insc-step4">Reciba su carnet</strong>
+                                </div>
+                                <small class="text-muted" data-i18n="insc-step4-desc">Le entregarán el carnet de inscripción con su sector asignado.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-dsm alert-info mt-4">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <span data-i18n="insc-alert">La inscripción es gratuita y le permite acceder a todas las prestaciones de salud primaria de la red DSM Padre Las Casas.</span>
+                    </div>
+                </div>
+
+                <!-- CESFAM List -->
+                {% if establecimientos %}
+                <h4 class="mt-5 mb-3" style="color: var(--dsm-azul-oscuro);">
+                    <i class="bi bi-building me-2"></i><span data-i18n="insc-available">CESFAM disponibles</span>
+                </h4>
+                <div class="row g-3">
+                    {% for est in establecimientos %}
+                    <div class="col-md-6">
+                        <div class="estab-card">
+                            <span class="estab-type cesfam">CESFAM</span>
+                            <h4>{{ est.nombre }}</h4>
+                            <ul class="estab-info">
+                                <li><i class="bi bi-geo-alt"></i><span>{{ est.direccion }}</span></li>
+                                {% if est.telefono %}
+                                <li><i class="bi bi-telephone"></i><span>{{ est.telefono }}</span></li>
+                                {% endif %}
+                                <li><i class="bi bi-clock"></i><span>{{ est.horario_lunes_viernes }}</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

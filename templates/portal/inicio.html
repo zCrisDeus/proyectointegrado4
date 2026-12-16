@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}DSM Padre Las Casas – Salud Primaria Municipal{% endblock %}
+
+{% block content %}
+<!-- ==================== HERO SECTION ==================== -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <!-- Left Column -->
+            <div class="col-lg-7">
+                <span class="hero-label" data-i18n="hero-label">
+                    <i class="bi bi-plus-circle-fill"></i>
+                    DEPARTAMENTO DE SALUD MUNICIPAL · PADRE LAS CASAS
+                </span>
+
+                <h1 class="hero-title">
+                    <span data-i18n="hero-title-1">Salud primaria</span><br>
+                    <span class="highlight" data-i18n="hero-title-2">cercana, digna y conectada</span><br>
+                    <span data-i18n="hero-title-3">con tu comunidad</span>
+                </h1>
+
+                <p class="hero-subtitle">
+                    <span data-i18n="home-hero-p1">Encuentra tu CESFAM más cercano, accede al servicio de urgencia SAR 24/7,
+                    ingresa requerimientos OIRS con plazo legal de</span>
+                    <strong data-i18n="home-hero-p2">15 días hábiles</strong>
+                    <span data-i18n="home-hero-p3">y evalúa la calidad de atención mediante nuestra encuesta anónima de satisfacción.</span>
+                </p>
+
+                <div class="hero-buttons">
+                    <a href="{% url 'solicitud_oirs' %}" class="btn-dsm-primary" data-i18n="btn-oirs">
+                        <i class="bi bi-file-earmark-text"></i> Ingresar Solicitud OIRS
+                    </a>
+                    <a href="{% url 'encuesta_satisfaccion' %}" class="btn-dsm-green" data-i18n="btn-encuesta">
+                        <i class="bi bi-star"></i> Evaluar Atención
+                    </a>
+                    <a href="{% url 'consultar_folio' %}" class="btn-dsm-outline" data-i18n="btn-folio">
+                        <i class="bi bi-search"></i> Consultar Folio
+                    </a>
+                </div>
+
+                <div class="hero-indicators">
+                    <div class="hero-indicator">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span data-i18n="indicator-1">15 días hábiles garantizados</span>
+                    </div>
+                    <div class="hero-indicator">
+                        <i class="bi bi-shield-check"></i>
+                        <span data-i18n="indicator-2">100% anónimo en satisfacción</span>
+                    </div>
+                    <div class="hero-indicator">
+                        <i class="bi bi-building"></i>
+                        <span data-i18n="indicator-3">6 establecimientos en red</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column – Hero Card -->
+            <div class="col-lg-5">
+                <div class="hero-card">
+                    <div class="hero-card-image">
+                        <div class="illustration">
+                            <i class="bi bi-people-fill"></i>
+                            <h3 data-i18n="home-card-title">Red de Salud Primaria</h3>
+                            <p data-i18n="home-card-text">Equipo comprometido con la salud de más de 80.000 vecinos de Padre Las Casas</p>
+                        </div>
+                        <div class="hero-card-badge">
+                            <i class="bi bi-patch-check-fill"></i>
+                            <span data-i18n="home-card-badge">Red APS Acreditada</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== QUICK ACCESS CARDS ==================== -->
+<section class="quick-access-section" id="accesos">
+    <div class="container">
+        <div class="section-header">
+            <h2 data-i18n="home-quick-title">Accesos Rápidos</h2>
+            <p data-i18n="home-quick-sub">Servicios y trámites disponibles para vecinos y vecinas de Padre Las Casas</p>
+        </div>
+        <div class="row g-4">
+            <!-- Card 1: Pedir Hora -->
+            <div class="col-md-6 col-lg-3">
+                <a href="#" class="quick-card" data-bs-toggle="modal" data-bs-target="#modalTelesalud">
+                    <div class="quick-card-number">1</div>
+                    <i class="bi bi-telephone-outbound quick-card-icon d-block"></i>
+                    <h3 data-i18n="quick-title-1">Pedir Hora (Telesalud)</h3>
+                    <p data-i18n="quick-desc-1">Solicite hora médica a través del sistema de atención telefónica y remota.</p>
+                </a>
+            </div>
+
+            <!-- Card 2: Horarios y Urgencia -->
+            <div class="col-md-6 col-lg-3">
+                <a href="{% url 'horarios_urgencia' %}" class="quick-card">
+                    <div class="quick-card-number">2</div>
+                    <i class="bi bi-clock-history quick-card-icon d-block"></i>
+                    <h3 data-i18n="quick-title-2">Horarios y Urgencia SAR</h3>
+                    <p data-i18n="quick-desc-2">Consulte horarios de atención y servicio de urgencia SAR 24/7.</p>
+                </a>
+            </div>
+
+            <!-- Card 3: OIRS y Satisfacción -->
+            <div class="col-md-6 col-lg-3">
+                <a href="{% url 'solicitud_oirs' %}" class="quick-card">
+                    <div class="quick-card-number">3</div>
+                    <i class="bi bi-chat-left-text quick-card-icon d-block"></i>
+                    <h3 data-i18n="quick-title-3">OIRS y Satisfacción</h3>
+                    <p data-i18n="quick-desc-3">Ingrese solicitudes, reclamos, sugerencias o evalúe su atención.</p>
+                </a>
+            </div>
+
+            <!-- Card 4: Inscripción CESFAM -->
+            <div class="col-md-6 col-lg-3">
+                <a href="{% url 'inscripcion_cesfam' %}" class="quick-card">
+                    <div class="quick-card-number">4</div>
+                    <i class="bi bi-person-plus quick-card-icon d-block"></i>
+                    <h3 data-i18n="quick-title-4">Inscripción en CESFAM</h3>
+                    <p data-i18n="quick-desc-4">Requisitos y pasos para inscribirse en el CESFAM de su sector.</p>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== PROGRAMS SECTION ==================== -->
+{% if programas %}
+<section class="programs-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 data-i18n="home-programs-title">Programas de Salud</h2>
+            <p data-i18n="home-programs-sub">Nuestros programas de atención integral para toda la comunidad</p>
+        </div>
+        <div class="row g-4">
+            {% for programa in programas %}
+            <div class="col-md-6 col-lg-4">
+                <div class="program-card">
+                    <div class="program-card-icon" style="background: {{ programa.color }};">
+                        <i class="bi {{ programa.icono }}"></i>
+                    </div>
+                    <h4>{{ programa.nombre }}</h4>
+                    <p>{{ programa.descripcion|truncatewords:20 }}</p>
+                    {% if programa.publico_objetivo %}
+                    <small class="text-muted">
+                        <i class="bi bi-people me-1"></i> {{ programa.publico_objetivo }}
+                    </small>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ==================== NEWS SECTION ==================== -->
+{% if noticias %}
+<section class="news-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 data-i18n="home-news-title">Noticias</h2>
+            <p data-i18n="home-news-sub">Mantente informado/a sobre las novedades del DSM</p>
+        </div>
+        <div class="row g-4">
+            {% for noticia in noticias %}
+            <div class="col-md-6 col-lg-3">
+                <a href="{% url 'noticia_detalle' noticia.pk %}" class="text-decoration-none">
+                    <div class="news-card">
+                        <div class="news-card-img">
+                            <i class="bi bi-newspaper"></i>
+                        </div>
+                        <div class="news-card-body">
+                            <div class="news-card-date">
+                                <i class="bi bi-calendar3"></i>
+                                {{ noticia.fecha_publicacion|date:"d M Y" }}
+                            </div>
+                            <h4>{{ noticia.titulo }}</h4>
+                            <p>{{ noticia.bajada|truncatewords:15 }}</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'noticias' %}" class="btn-dsm-outline">
+                <i class="bi bi-newspaper"></i> <span data-i18n="home-news-all">Ver todas las noticias</span>
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ==================== TELESALUD MODAL ==================== -->
+<div class="modal fade" id="modalTelesalud" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: var(--dsm-radius); border: none;">
+            <div class="modal-header" style="background: var(--dsm-azul-primario); color: #fff; border-radius: var(--dsm-radius) var(--dsm-radius) 0 0;">
+                <h5 class="modal-title">
+                    <i class="bi bi-telephone-outbound me-2"></i> <span data-i18n="home-modal-title">Pedir Hora – Telesalud</span>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="mb-3" data-i18n="home-modal-intro">Para solicitar hora médica puede utilizar los siguientes canales:</p>
+                <ul class="info-list">
+                    <li>
+                        <i class="bi bi-telephone-fill"></i>
+                        <div>
+                            <strong data-i18n="home-modal-ch1">Call Center Telesalud</strong><br>
+                            <span class="text-muted"><span data-i18n="home-modal-ch1-a">Llame al</span> <strong>45 2 590 500</strong> <span data-i18n="home-modal-option">opción 1</span></span>
+                        </div>
+                    </li>
+                    <li>
+                        <i class="bi bi-building"></i>
+                        <div>
+                            <strong data-i18n="home-modal-ch2">Presencialmente en SOME</strong><br>
+                            <span class="text-muted" data-i18n="home-modal-ch2-desc">Acérquese al SOME de su CESFAM con su cédula de identidad</span>
+                        </div>
+                    </li>
+                    <li>
+                        <i class="bi bi-clock"></i>
+                        <div>
+                            <strong data-i18n="home-modal-ch3">Horario de Agendamiento</strong><br>
+                            <span class="text-muted" data-i18n="home-modal-hours">Lunes a Viernes: 08:00 – 16:30 hrs</span>
+                        </div>
+                    </li>
+                </ul>
+                <div class="alert alert-dsm alert-info mt-3">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <span data-i18n="home-modal-note">Recuerde tener a mano su</span> <strong data-i18n="home-modal-note-b">Cédula de Identidad</strong> <span data-i18n="home-modal-note-c">y estar inscrito en un CESFAM de la red.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

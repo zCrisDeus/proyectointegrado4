@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Evaluación Enviada – DSM Padre Las Casas{% endblock %}
+
+{% block content %}
+<section class="content-page" style="background: var(--dsm-gris-claro);">
+    <div class="container">
+        <div class="form-container">
+            <div class="success-container">
+                <div class="success-icon" style="background: var(--dsm-verde-claro); color: var(--dsm-verde-esmeralda);">
+                    <i class="bi bi-star-fill"></i>
+                </div>
+                <h2 class="mb-2" data-i18n="exit-survey-title">¡Gracias por su evaluación!</h2>
+                <p class="text-muted mb-3" data-i18n="exit-survey-sub">Su opinión nos ayuda a mejorar la calidad de atención.</p>
+
+                <div class="folio-display" style="background: var(--dsm-verde-claro); color: var(--dsm-verde);">
+                    {{ encuesta.folio }}
+                </div>
+
+                <div class="alert alert-dsm alert-info text-start mt-4">
+                    <h6 class="mb-2"><i class="bi bi-bar-chart me-2"></i><span data-i18n="exit-summary">Resumen de su evaluación:</span></h6>
+                    <div class="row g-2">
+                        <div class="col-6"><small data-i18n="exit-trato">Trato del personal:</small> <strong>{{ encuesta.trato_personal }}/5</strong></div>
+                        <div class="col-6"><small data-i18n="exit-espera">Tiempo de espera:</small> <strong>{{ encuesta.tiempo_espera }}/5</strong></div>
+                        <div class="col-6"><small data-i18n="exit-info2">Información:</small> <strong>{{ encuesta.informacion_recibida }}/5</strong></div>
+                        <div class="col-6"><small data-i18n="exit-infra">Infraestructura:</small> <strong>{{ encuesta.infraestructura }}/5</strong></div>
+                        <div class="col-12"><small data-i18n="exit-satisf">Satisfacción general:</small> <strong>{{ encuesta.satisfaccion_general }}/5 ⭐</strong></div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <a href="{% url 'inicio' %}" class="btn-dsm-primary">
+                        <i class="bi bi-house"></i> <span data-i18n="back-home">Volver al Inicio</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

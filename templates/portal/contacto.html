@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Contacto – DSM Padre Las Casas{% endblock %}
+
+{% block content %}
+<section class="content-page">
+    <div class="container">
+        <div class="page-header">
+            <h1><i class="bi bi-envelope me-2"></i><span data-i18n="contact-title">Contacto</span></h1>
+            <p data-i18n="contact-sub">Canales de comunicación del Departamento de Salud Municipal</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Contact Info -->
+            <div class="col-lg-6">
+                <div class="form-container" style="max-width: none;">
+                    <h4 class="mb-4" style="color: var(--dsm-azul-oscuro);">
+                        <i class="bi bi-building me-2"></i><span data-i18n="contact-dir">Dirección DSM</span>
+                    </h4>
+                    <ul class="info-list">
+                        <li>
+                            <i class="bi bi-geo-alt-fill"></i>
+                            <div>
+                                <strong data-i18n="contact-address">Dirección</strong><br>
+                                Av. Balmaceda 1455, Padre Las Casas, Región de La Araucanía
+                            </div>
+                        </li>
+                        <li>
+                            <i class="bi bi-telephone-fill"></i>
+                            <div>
+                                <strong data-i18n="contact-phone">Teléfono Central</strong><br>
+                                +56 45 2 590 500
+                            </div>
+                        </li>
+                        <li>
+                            <i class="bi bi-envelope-fill"></i>
+                            <div>
+                                <strong data-i18n="contact-email">Correo Electrónico</strong><br>
+                                contacto@saludpadrelascasas.cl
+                            </div>
+                        </li>
+                        <li>
+                            <i class="bi bi-clock-fill"></i>
+                            <div>
+                                <strong data-i18n="contact-hours">Horario de Atención</strong><br>
+                                <span data-i18n="contact-schedule">Lunes a Viernes: 08:00 – 17:00 hrs</span><br>
+                                <small class="text-muted" data-i18n="contact-sar-hours">Urgencia SAR: 24 horas, 7 días</small>
+                            </div>
+                        </li>
+                    </ul>
+
+                    <div class="alert alert-dsm alert-info mt-4">
+                        <i class="bi bi-headset me-2"></i>
+                        <span data-i18n="contact-alert">Para consultas de salud general, llame a</span> <strong>Salud Responde: 600 360 7777</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Establecimientos -->
+            <div class="col-lg-6">
+                <div class="form-container" style="max-width: none;">
+                    <h4 class="mb-4" style="color: var(--dsm-azul-oscuro);">
+                        <i class="bi bi-hospital me-2"></i><span data-i18n="contact-estabs">Establecimientos</span>
+                    </h4>
+                    {% for est in establecimientos %}
+                    <div class="p-3 mb-3" style="background: var(--dsm-gris-claro); border-radius: var(--dsm-radius-sm);">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>{{ est.nombre }}</strong>
+                                <span class="estab-type {{ est.tipo|lower }} ms-2">{{ est.get_tipo_display }}</span>
+                            </div>
+                            {% if est.tiene_sar %}
+                            <span class="sar-badge">SAR 24/7</span>
+                            {% endif %}
+                        </div>
+                        <small class="text-muted d-block mt-1">
+                            <i class="bi bi-geo-alt me-1"></i>{{ est.direccion }}
+                        </small>
+                        {% if est.telefono %}
+                        <small class="text-muted d-block">
+                            <i class="bi bi-telephone me-1"></i>{{ est.telefono }}
+                        </small>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

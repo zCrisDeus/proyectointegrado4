@@ -1,0 +1,281 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard – DSM Padre Las Casas{% endblock %}
+
+{% block content %}
+<section class="dashboard-section" style="background: var(--dsm-gris-claro); min-height: calc(100vh - 200px);">
+    <div class="container">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+            <div>
+                <h2 style="font-weight: 800; color: var(--dsm-azul-oscuro);">
+                    <i class="bi bi-speedometer2 me-2"></i>Dashboard de Gestión
+                </h2>
+                <p class="text-muted mb-0">
+                    Bienvenido/a, <strong>{{ user.get_full_name|default:user.username }}</strong>
+                    {% if user.perfil %}
+                    <span class="role-badge role-{{ user.perfil.rol|lower }} ms-2">
+                        {{ user.perfil.get_rol_display }}
+                    </span>
+                    {% endif %}
+                    {% if user.perfil.establecimiento %}
+                    <span class="text-muted small ms-1">· {{ user.perfil.establecimiento.nombre }}</span>
+                    {% endif %}
+                </p>
+            </div>
+            <a href="{% url 'logout_funcionario' %}" class="btn-dsm-outline" style="font-size: 0.85rem; padding: 8px 16px;">
+                <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
+            </a>
+        </div>
+
+        {% if oirs_vencidas %}
+        <div class="alert alert-warning d-flex align-items-center" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <div>
+                <strong>{{ oirs_vencidas }} solicitud{{ oirs_vencidas|pluralize:"es" }}</strong>
+                {% if oirs_vencidas == 1 %}superó{% else %}superaron{% endif %} el plazo legal de 15 días hábiles sin respuesta.
+                Revisa la bandeja OIRS para regularizar.
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Accesos rápidos -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <a href="{% url 'oirs_lista' %}" class="quick-action">
+                    <span class="quick-action-icon"><i class="bi bi-inbox"></i></span>
+                    <span>
+                        <span class="quick-action-title d-block">Bandeja OIRS</span>
+                        <span class="quick-action-text">Gestionar y responder solicitudes</span>
+                    </span>
+                </a>
+            </div>
+            {% if user.is_superuser %}
+            <div class="col-md-4">
+                <a href="{% url 'usuarios_lista' %}" class="quick-action">
+                    <span class="quick-action-icon"><i class="bi bi-people"></i></span>
+                    <span>
+                        <span class="quick-action-title d-block">Usuarios</span>
+                        <span class="quick-action-text">Crear cuentas y asignar roles</span>
+                    </span>
+                </a>
+            </div>
+            {% endif %}
+            <div class="col-md-4">
+                <a href="{% url 'encuestas_exportar' %}" class="quick-action">
+                    <span class="quick-action-icon"><i class="bi bi-file-earmark-arrow-down"></i></span>
+                    <span>
+                        <span class="quick-action-title d-block">Exportar resultados</span>
+                        <span class="quick-action-text">Descargar encuestas de satisfacción en CSV</span>
+                    </span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-card blue">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="stat-number">{{ total_oirs }}</div>
+                            <div class="stat-label">Total Solicitudes OIRS</div>
+                        </div>
+                        <i class="bi bi-file-earmark-text stat-icon"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-card orange">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="stat-number">{{ oirs_pendientes }}</div>
+                            <div class="stat-label">Pendientes</div>
+                        </div>
+                        <i class="bi bi-clock stat-icon" style="color: var(--dsm-naranja);"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-card green">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="stat-number">{{ oirs_resueltas }}</div>
+                            <div class="stat-label">Resueltas / Cerradas</div>
+                        </div>
+                        <i class="bi bi-check-circle stat-icon" style="color: var(--dsm-verde-esmeralda);"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="stat-card red">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="stat-number">{{ promedio_satisfaccion }}/5</div>
+                            <div class="stat-label">Satisfacción Promedio</div>
+                        </div>
+                        <i class="bi bi-star stat-icon" style="color: var(--dsm-naranja);"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Recent OIRS -->
+            <div class="col-lg-8">
+                <div class="form-container mb-4" style="max-width: none; padding: 24px;">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <h5 class="mb-0" style="color: var(--dsm-azul-oscuro); font-weight: 700;">
+                            <i class="bi bi-file-earmark-text me-2"></i>Solicitudes OIRS Recientes
+                        </h5>
+                        <a href="{% url 'oirs_lista' %}" class="btn-dsm-outline" style="font-size: 0.8rem; padding: 6px 14px;">
+                            Ver todas <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                    <div class="table-responsive mt-3">
+                        <table class="table table-dsm table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Folio</th>
+                                    <th>Tipo</th>
+                                    <th>Solicitante</th>
+                                    <th>Estado</th>
+                                    <th>Fecha</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for s in solicitudes_recientes %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'oirs_detalle' s.pk %}" class="fw-bold text-decoration-none">
+                                            {{ s.folio }}
+                                        </a>
+                                    </td>
+                                    <td>{{ s.get_tipo_display }}</td>
+                                    <td>{{ s.nombre_solicitante }}</td>
+                                    <td>
+                                        <span class="status-badge {% if s.estado == 'RECIBIDA' %}recibida{% elif s.estado == 'EN_PROCESO' %}en-proceso{% elif s.estado == 'RESUELTA' %}resuelta{% else %}cerrada{% endif %}">
+                                            {{ s.get_estado_display }}
+                                        </span>
+                                        {% if s.esta_vencida %}
+                                        <span class="status-badge vencida ms-1">Vencida</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="small">{{ s.fecha_creacion|date:"d/m/Y" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-4">
+                                        No hay solicitudes registradas.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Distribución CSAT -->
+                <div class="form-container" style="max-width: none; padding: 24px;">
+                    <h5 class="mb-3" style="color: var(--dsm-azul-oscuro); font-weight: 700;">
+                        <i class="bi bi-star me-2"></i>Distribución de Satisfacción (CSAT)
+                        <span class="text-muted small fw-normal ms-1">{{ total_encuestas }} respuesta{{ total_encuestas|pluralize }}</span>
+                    </h5>
+                    {% for fila in csat_distribucion reversed %}
+                    <div class="distribution-row">
+                        <div class="distribution-label">
+                            <span class="stars">{{ fila.valor }} <i class="bi bi-star-fill"></i> <span class="text-muted fw-normal" style="font-size: 0.75rem;">estrella{{ fila.valor|pluralize }}</span></span>
+                            <strong>{{ fila.total }} <span class="text-muted fw-normal">({{ fila.porcentaje }}%)</span></strong>
+                        </div>
+                        <div class="dsm-progress">
+                            <div class="dsm-progress-bar {% if fila.valor >= 4 %}verde{% elif fila.valor == 3 %}naranja{% else %}rojo{% endif %}"
+                                 style="width: {{ fila.porcentaje }}%;"></div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted small mb-0">Sin encuestas registradas.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Sidebar Stats -->
+            <div class="col-lg-4">
+                <!-- OIRS por Estado -->
+                <div class="form-container mb-4" style="max-width: none; padding: 24px;">
+                    <h5 class="mb-3" style="color: var(--dsm-azul-oscuro); font-weight: 700;">
+                        <i class="bi bi-clipboard-check me-2"></i>OIRS por Estado
+                    </h5>
+                    {% for fila in oirs_por_estado %}
+                    <div class="distribution-row">
+                        <div class="distribution-label">
+                            <span class="status-badge {% if fila.codigo == 'RECIBIDA' %}recibida{% elif fila.codigo == 'EN_PROCESO' %}en-proceso{% elif fila.codigo == 'RESUELTA' %}resuelta{% else %}cerrada{% endif %}">
+                                {{ fila.etiqueta }}
+                            </span>
+                            <strong>{{ fila.total }} <span class="text-muted fw-normal">({{ fila.porcentaje }}%)</span></strong>
+                        </div>
+                        <div class="dsm-progress">
+                            <div class="dsm-progress-bar" style="width: {{ fila.porcentaje }}%;"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- OIRS por Tipo -->
+                <div class="form-container mb-4" style="max-width: none; padding: 24px;">
+                    <h5 class="mb-3" style="color: var(--dsm-azul-oscuro); font-weight: 700;">
+                        <i class="bi bi-pie-chart me-2"></i>OIRS por Tipo
+                    </h5>
+                    {% for item in oirs_por_tipo %}
+                    <div class="distribution-row">
+                        <div class="distribution-label">
+                            <span class="small">{{ item.etiqueta }}</span>
+                            <strong>{{ item.total }}</strong>
+                        </div>
+                        <div class="dsm-progress">
+                            <div class="dsm-progress-bar" style="width: {{ item.porcentaje }}%;"></div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted small mb-0">Sin datos.</p>
+                    {% endfor %}
+                </div>
+
+                <!-- Encuestas -->
+                <div class="form-container" style="max-width: none; padding: 24px;">
+                    <h5 class="mb-3" style="color: var(--dsm-azul-oscuro); font-weight: 700;">
+                        <i class="bi bi-star me-2"></i>Encuestas Recientes
+                    </h5>
+                    {% for e in encuestas_recientes|slice:":5" %}
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                        <div>
+                            <small class="text-muted">{{ e.folio }}</small><br>
+                            <small>{{ e.establecimiento|default:"General" }}</small>
+                        </div>
+                        <span style="color: #F1C40F; font-weight: 700;">
+                            {{ e.satisfaccion_general }}/5 <i class="bi bi-star-fill"></i>
+                        </span>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted small">Sin encuestas.</p>
+                    {% endfor %}
+
+                    <div class="mt-3 p-3" style="background: var(--dsm-verde-claro); border-radius: var(--dsm-radius-sm);">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small"><strong>Total encuestas:</strong></span>
+                            <strong>{{ total_encuestas }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-1">
+                            <span class="small"><strong>Establecimientos activos:</strong></span>
+                            <strong>{{ total_establecimientos }}</strong>
+                        </div>
+                    </div>
+
+                    <a href="{% url 'encuestas_exportar' %}" class="btn-dsm-green w-100 justify-content-center mt-3" style="font-size: 0.85rem; padding: 10px;">
+                        <i class="bi bi-download"></i> Exportar encuestas
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

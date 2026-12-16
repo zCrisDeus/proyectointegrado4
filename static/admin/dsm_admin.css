@@ -1,0 +1,173 @@
+/* Confirmación al cancelar la creación de un usuario en el admin */
+
+.dsm-cancel-link {
+    float: right;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 10px;
+    padding: 9px 16px;
+    border-radius: 4px;
+    background: #ba2121;
+    color: #fff !important;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.dsm-cancel-link:hover,
+.dsm-cancel-link:focus {
+    background: #981b1b;
+    color: #fff !important;
+    transform: translateY(-1px);
+}
+
+.dsm-cancel-link .dsm-cancel-icon {
+    font-size: 1.15rem;
+    line-height: 1;
+}
+
+/* ---- Ventana de confirmación ---- */
+.dsm-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(2px);
+}
+
+.dsm-modal-overlay.dsm-modal-open {
+    display: flex;
+    animation: dsm-fade-in 0.15s ease-out;
+}
+
+.dsm-modal {
+    width: 100%;
+    max-width: 430px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    animation: dsm-pop-in 0.18s ease-out;
+}
+
+.dsm-modal-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 24px 12px;
+}
+
+.dsm-modal-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border-radius: 50%;
+    background: #fdecec;
+    color: #ba2121;
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+
+.dsm-modal-title {
+    margin: 0;
+    color: #1b1b1b;
+    font-size: 1.08rem;
+    font-weight: 700;
+}
+
+.dsm-modal-body {
+    padding: 0 24px 20px 78px;
+    color: #555;
+    font-size: 0.92rem;
+    line-height: 1.45;
+}
+
+.dsm-modal-body p {
+    margin: 0 0 8px;
+}
+
+.dsm-modal-body .dsm-modal-hint {
+    color: #8a6d00;
+    background: #fff8e1;
+    border-left: 3px solid #f0b400;
+    padding: 8px 10px;
+    border-radius: 3px;
+    font-size: 0.85rem;
+}
+
+.dsm-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 24px 20px;
+    background: #f7f7f7;
+    border-top: 1px solid #e6e6e6;
+}
+
+.dsm-modal-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 9px 18px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.dsm-modal-btn:focus-visible {
+    outline: 3px solid rgba(46, 109, 164, 0.45);
+    outline-offset: 2px;
+}
+
+.dsm-modal-btn-secondary {
+    background: #fff;
+    border-color: #bbb;
+    color: #333;
+}
+
+.dsm-modal-btn-secondary:hover {
+    background: #f0f0f0;
+}
+
+.dsm-modal-btn-danger {
+    background: #ba2121;
+    border-color: #ba2121;
+    color: #fff;
+}
+
+.dsm-modal-btn-danger:hover {
+    background: #981b1b;
+    border-color: #981b1b;
+}
+
+@keyframes dsm-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes dsm-pop-in {
+    from { opacity: 0; transform: scale(0.96) translateY(6px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@media (max-width: 600px) {
+    .dsm-modal-body {
+        padding-left: 24px;
+    }
+    .dsm-modal-actions {
+        flex-direction: column-reverse;
+    }
+    .dsm-modal-btn {
+        width: 100%;
+    }
+}

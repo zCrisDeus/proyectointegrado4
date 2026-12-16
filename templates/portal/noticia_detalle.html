@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ noticia.titulo }} – DSM Padre Las Casas{% endblock %}
+
+{% block content %}
+<section class="content-page">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <nav aria-label="breadcrumb" class="mb-4">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'inicio' %}" data-i18n="nav-inicio">Inicio</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'noticias' %}" data-i18n="nav-noticias">Noticias</a></li>
+                        <li class="breadcrumb-item active">{{ noticia.titulo|truncatewords:5 }}</li>
+                    </ol>
+                </nav>
+
+                <article class="form-container" style="max-width: none;">
+                    <div class="mb-3">
+                        <span class="news-card-date">
+                            <i class="bi bi-calendar3"></i>
+                            {{ noticia.fecha_publicacion|date:"d M Y, H:i" }} hrs
+                        </span>
+                        {% if noticia.destacada %}
+                        <span class="badge bg-warning text-dark ms-2">
+                            <i class="bi bi-star-fill"></i> Destacada
+                        </span>
+                        {% endif %}
+                    </div>
+                    <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--dsm-azul-oscuro); margin-bottom: 12px;">
+                        {{ noticia.titulo }}
+                    </h1>
+                    {% if noticia.bajada %}
+                    <p class="lead text-muted">{{ noticia.bajada }}</p>
+                    {% endif %}
+                    <hr>
+                    <div class="mt-4" style="line-height: 1.8;">
+                        {{ noticia.contenido|linebreaksbr }}
+                    </div>
+                </article>
+
+                <div class="text-center mt-4">
+                    <a href="{% url 'noticias' %}" class="btn-dsm-outline">
+                        <i class="bi bi-arrow-left"></i> <span data-i18n="news-back">Volver a Noticias</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

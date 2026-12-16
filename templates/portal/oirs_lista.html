@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}Bandeja OIRS – DSM Padre Las Casas{% endblock %}
+
+{% block content %}
+<section class="dashboard-section" style="background: var(--dsm-gris-claro); min-height: calc(100vh - 200px);">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+            <div>
+                <h2 style="font-weight: 800; color: var(--dsm-azul-oscuro);">
+                    <i class="bi bi-inbox me-2"></i>Bandeja de Solicitudes OIRS
+                </h2>
+                <p class="text-muted mb-0">
+                    Revisa, responde y actualiza el estado de los requerimientos ciudadanos.
+                    <span class="badge bg-secondary ms-1">{{ total }} solicitud{{ total|pluralize:"es" }}</span>
+                </p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{% url 'oirs_exportar' %}" class="btn-dsm-green" style="padding: 10px 20px; font-size: 0.9rem;">
+                    <i class="bi bi-file-earmark-excel"></i> Exportar CSV
+                </a>
+                <a href="{% url 'dashboard_funcionario' %}" class="btn-dsm-outline" style="padding: 10px 20px; font-size: 0.9rem;">
+                    <i class="bi bi-arrow-left"></i> Volver al dashboard
+                </a>
+            </div>
+        </div>
+
+        <div class="form-container mb-4" style="max-width: none; padding: 20px 24px;">
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label" for="q">Buscar</label>
+                    <input type="text" name="q" id="q" class="form-control" value="{{ q }}"
+                           placeholder="Folio, solicitante o asunto">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="estado">Estado</label>
+                    <select name="estado" id="estado" class="form-select">
+                        <option value="">Todos los estados</option>
+                        {% for codigo, etiqueta in estados %}
+                        <option value="{{ codigo }}" {% if estado == codigo %}selected{% endif %}>{{ etiqueta }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="tipo">Tipo</label>
+                    <select name="tipo" id="tipo" class="form-select">
+                        <option value="">Todos los tipos</option>
+                        {% for codigo, etiqueta in tipos %}
+                        <option value="{{ codigo }}" {% if tipo == codigo %}selected{% endif %}>{{ etiqueta }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn-dsm-primary" style="padding: 10px 18px; font-size: 0.9rem;">
+                        <i class="bi bi-funnel"></i> Filtrar
+                    </button>
+                    {% if q or estado or tipo %}
+                    <a href="{% url 'oirs_lista' %}" class="btn-dsm-outline" style="padding: 10px 14px; font-size: 0.9rem;">Limpiar</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        <div class="form-container" style="max-width: none; padding: 24px;">
+            <div class="table-responsive">
+                <table class="table table-dsm table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Folio</th>
+                            <th>Tipo</th>
+                            <th>Solicitante</th>
+                            <th>Establecimiento</th>
+                            <th>Estado</th>
+                            <th>Ingreso</th>
+                            <th>Plazo</th>
+                            <th class="text-end">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in page_obj %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'oirs_detalle' s.pk %}" class="fw-bold text-decoration-none">
+                                    {{ s.folio }}
+                                </a>
+                            </td>
+                            <td>{{ s.get_tipo_display }}</td>
+                            <td>{{ s.nombre_solicitante }}</td>
+                            <td>{{ s.establecimiento|default:"—" }}</td>
+                            <td>
+                                <span class="status-badge {% if s.estado == 'RECIBIDA' %}recibida{% elif s.estado == 'EN_PROCESO' %}en-proceso{% elif s.estado == 'RESUELTA' %}resuelta{% else %}cerrada{% endif %}">
+                                    {{ s.get_estado_display }}
+                                </span>
+                                {% if s.esta_vencida %}
+                                <span class="status-badge cerrada ms-1" title="Plazo de 15 días hábiles superado">Vencida</span>
+                                {% endif %}
+                            </td>
+                            <td class="small">{{ s.fecha_creacion|date:"d/m/Y" }}</td>
+                            <td class="small">{{ s.fecha_limite|date:"d/m/Y"|default:"—" }}</td>
+                            <td class="text-end">
+                                <a href="{% url 'oirs_detalle' s.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> Ver / Responder
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-5">
+                                <i class="bi bi-inbox display-6 d-block mb-2 opacity-50"></i>
+                                No hay solicitudes que coincidan con los filtros seleccionados.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if page_obj.has_other_pages %}
+            <nav class="mt-4" aria-label="Paginación de solicitudes">
+                <ul class="pagination justify-content-center mb-0">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?q={{ q|urlencode }}&estado={{ estado|urlencode }}&tipo={{ tipo|urlencode }}&page={{ page_obj.previous_page_number }}">Anterior</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">Anterior</span></li>
+                    {% endif %}
+                    <li class="page-item active">
+                        <span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+                    </li>
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?q={{ q|urlencode }}&estado={{ estado|urlencode }}&tipo={{ tipo|urlencode }}&page={{ page_obj.next_page_number }}">Siguiente</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">Siguiente</span></li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

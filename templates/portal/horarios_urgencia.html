@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Horarios y Urgencia SAR – DSM Padre Las Casas{% endblock %}
+
+{% block content %}
+<section class="content-page">
+    <div class="container">
+        <div class="page-header">
+            <h1><i class="bi bi-clock-history me-2"></i><span data-i18n="hours-title">Horarios y Urgencia SAR</span></h1>
+            <p data-i18n="hours-sub">Horarios de atención y servicio de urgencia SAR de la red de salud primaria</p>
+        </div>
+
+        <!-- SAR Alert -->
+        <div class="alert alert-dsm" style="background: #FDEDEC; color: var(--dsm-rojo); border-left: 4px solid var(--dsm-rojo);">
+            <div class="d-flex align-items-center gap-3">
+                <i class="bi bi-hospital" style="font-size: 2rem;"></i>
+                <div>
+                    <h5 class="mb-1" style="color: var(--dsm-rojo);" data-i18n="hours-sar-title">Servicio de Atención Primaria de Urgencia (SAR) – 24/7</h5>
+                    <p class="mb-0"><span data-i18n="hours-sar-text">Atención de urgencia las 24 horas, los 7 días de la semana.</span><br>
+                    <strong>Teléfono: 45 2 590 500</strong> | <strong>SAMU: 131</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Horarios Table -->
+        <div class="form-container mt-4" style="max-width: none;">
+            <h4 class="mb-4" style="color: var(--dsm-azul-oscuro);">
+                <i class="bi bi-table me-2"></i><span data-i18n="hours-table-title">Horarios por Establecimiento</span>
+            </h4>
+            <div class="table-responsive">
+                <table class="table table-dsm table-hover">
+                    <thead>
+                        <tr>
+                            <th data-i18n="hours-col-estab">Establecimiento</th>
+                            <th data-i18n="hours-col-tipo">Tipo</th>
+                            <th data-i18n="hours-col-week">Lunes a Viernes</th>
+                            <th data-i18n="hours-col-sat">Sábado</th>
+                            <th data-i18n="hours-col-sar">Urgencia SAR</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for est in establecimientos %}
+                        <tr>
+                            <td><strong>{{ est.nombre }}</strong></td>
+                            <td><span class="estab-type {{ est.tipo|lower }}">{{ est.get_tipo_display }}</span></td>
+                            <td>{{ est.horario_lunes_viernes }}</td>
+                            <td>{% if est.horario_sabado and est.horario_sabado != 'Cerrado' %}{{ est.horario_sabado }}{% else %}<span data-i18n="hours-closed">Cerrado</span>{% endif %}</td>
+                            <td>
+                                {% if est.tiene_sar %}
+                                <span class="sar-badge">
+                                    <i class="bi bi-hospital"></i> 24/7
+                                </span>
+                                {% else %}
+                                <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Info Cards -->
+        <div class="row g-4 mt-3">
+            <div class="col-md-4">
+                <div class="quick-card text-center" style="cursor: default;">
+                    <i class="bi bi-telephone-fill quick-card-icon d-block" style="color: var(--dsm-rojo);"></i>
+                    <h3>SAMU 131</h3>
+                    <p data-i18n="hours-samu-desc">Emergencias médicas graves que requieren ambulancia.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="quick-card text-center" style="cursor: default;">
+                    <i class="bi bi-headset quick-card-icon d-block" style="color: var(--dsm-azul-primario);"></i>
+                    <h3>Salud Responde</h3>
+                    <p>600 360 7777 – <span data-i18n="hours-responde-desc">Orientación médica telefónica 24/7.</span></p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="quick-card text-center" style="cursor: default;">
+                    <i class="bi bi-hospital quick-card-icon d-block" style="color: var(--dsm-verde);"></i>
+                    <h3>SAR Padre Las Casas</h3>
+                    <p>45 2 590 500 – <span data-i18n="hours-sar-desc">Urgencia primaria 24 horas.</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Solicitud Registrada – DSM Padre Las Casas{% endblock %}
+
+{% block content %}
+<section class="content-page" style="background: var(--dsm-gris-claro);">
+    <div class="container">
+        <div class="form-container">
+            <div class="success-container">
+                <div class="success-icon">
+                    <i class="bi bi-check-lg"></i>
+                </div>
+                <h2 class="mb-2" data-i18n="exit-oirs-title">Solicitud Registrada Exitosamente</h2>
+                <p class="text-muted mb-3" data-i18n="exit-oirs-sub">Su solicitud OIRS ha sido ingresada al sistema.</p>
+
+                <div class="folio-display">{{ solicitud.folio }}</div>
+
+                <p class="text-muted small mt-3" data-i18n="exit-oirs-save">
+                    Guarde este número de folio para consultar el estado de su solicitud.
+                </p>
+
+                <div class="alert alert-dsm alert-info text-start mt-4">
+                    <h6 class="mb-2"><i class="bi bi-info-circle me-2"></i><span data-i18n="exit-info">Información importante:</span></h6>
+                    <ul class="mb-0 small">
+                        <li><span data-i18n="exit-tipo">Tipo:</span> <strong>{{ solicitud.get_tipo_display }}</strong></li>
+                        <li><span data-i18n="exit-estado">Estado actual:</span> <strong>{{ solicitud.get_estado_display }}</strong></li>
+                        <li><span data-i18n="exit-plazo">Plazo de respuesta:</span> <strong data-i18n="oirs-deadline-b">15 días hábiles</strong></li>
+                        <li data-i18n="exit-consult">Puede consultar el estado en cualquier momento con su número de folio.</li>
+                    </ul>
+                </div>
+
+                <div class="d-flex gap-3 justify-content-center mt-4 flex-wrap">
+                    <a href="{% url 'consultar_folio' %}" class="btn-dsm-primary">
+                        <i class="bi bi-search"></i> <span data-i18n="footer-link-folio">Consultar Folio</span>
+                    </a>
+                    <a href="{% url 'inicio' %}" class="btn-dsm-outline">
+                        <i class="bi bi-house"></i> <span data-i18n="back-home">Volver al Inicio</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Solicitud {{ solicitud.folio }} – DSM Padre Las Casas{% endblock %}
+
+{% block content %}
+<section class="dashboard-section" style="background: var(--dsm-gris-claro); min-height: calc(100vh - 200px);">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-3">
+            <div>
+                <h2 style="font-weight: 800; color: var(--dsm-azul-oscuro);">
+                    <i class="bi bi-file-earmark-text me-2"></i>{{ solicitud.folio }}
+                </h2>
+                <p class="text-muted mb-0">
+                    {{ solicitud.get_tipo_display }} · Ingresada el {{ solicitud.fecha_creacion|date:"d/m/Y H:i" }}
+                    <span class="status-badge ms-2 {% if solicitud.estado == 'RECIBIDA' %}recibida{% elif solicitud.estado == 'EN_PROCESO' %}en-proceso{% elif solicitud.estado == 'RESUELTA' %}resuelta{% else %}cerrada{% endif %}">
+                        {{ solicitud.get_estado_display }}
+                    </span>
+                    {% if solicitud.esta_vencida %}
+                    <span class="status-badge cerrada ms-1">Plazo vencido</span>
+                    {% endif %}
+                </p>
+            </div>
+            <a href="{% url 'oirs_lista' %}" class="btn-dsm-outline" style="padding: 10px 20px; font-size: 0.9rem;">
+                <i class="bi bi-arrow-left"></i> Volver a la bandeja
+            </a>
+        </div>
+
+        {% if solicitud.esta_vencida %}
+        <div class="alert alert-danger d-flex align-items-center" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <div>
+                Esta solicitud superó el plazo de 15 días hábiles
+                ({{ solicitud.fecha_limite|date:"d/m/Y" }}) y aún no está resuelta ni cerrada.
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="form-container" style="max-width: none; padding: 28px;">
+                    <h5 class="form-section-title"><i class="bi bi-person-vcard me-2"></i>Datos del solicitante</h5>
+                    <div class="row small">
+                        <div class="col-sm-6 mb-2"><strong>Nombre:</strong><br>{{ solicitud.nombre_solicitante }}</div>
+                        <div class="col-sm-6 mb-2"><strong>RUT:</strong><br>{{ solicitud.rut_solicitante|default:"No informado" }}</div>
+                        <div class="col-sm-6 mb-2"><strong>Correo:</strong><br>{{ solicitud.email_solicitante|default:"No informado" }}</div>
+                        <div class="col-sm-6 mb-2"><strong>Teléfono:</strong><br>{{ solicitud.telefono_solicitante|default:"No informado" }}</div>
+                        <div class="col-sm-6 mb-2"><strong>Establecimiento:</strong><br>{{ solicitud.establecimiento|default:"No especificado" }}</div>
+                        <div class="col-sm-6 mb-2"><strong>Canal:</strong><br>{{ solicitud.get_canal_display }}</div>
+                    </div>
+
+                    <hr>
+                    <h5 class="form-section-title"><i class="bi bi-chat-left-text me-2"></i>Detalle de la solicitud</h5>
+                    <p class="fw-bold mb-2">{{ solicitud.asunto }}</p>
+                    <p class="mb-0" style="white-space: pre-line;">{{ solicitud.descripcion }}</p>
+
+                    <hr>
+                    <div class="row small text-muted">
+                        <div class="col-sm-6 mb-2"><strong>Fecha de ingreso:</strong><br>{{ solicitud.fecha_creacion|date:"d/m/Y H:i" }}</div>
+                        <div class="col-sm-6 mb-2"><strong>Plazo legal:</strong><br>{{ solicitud.fecha_limite|date:"d/m/Y"|default:"Sin plazo" }}</div>
+                    </div>
+
+                    {% if solicitud.respuesta %}
+                    <hr>
+                    <h5 class="form-section-title"><i class="bi bi-check-circle me-2"></i>Respuesta registrada</h5>
+                    <div class="p-3" style="background: var(--dsm-verde-claro); border-radius: var(--dsm-radius-sm); white-space: pre-line;">
+                        {{ solicitud.respuesta }}
+                    </div>
+                    <p class="small text-muted mt-2 mb-0">
+                        Respondido por <strong>{{ solicitud.respondido_por|default:"—" }}</strong>
+                        {% if solicitud.fecha_respuesta %}
+                        el {{ solicitud.fecha_respuesta|date:"d/m/Y H:i" }}
+                        {% endif %}
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="form-container" style="max-width: none; padding: 28px;">
+                    <h5 class="form-section-title"><i class="bi bi-pencil-square me-2"></i>Gestionar solicitud</h5>
+                    <p class="text-muted small mb-3">
+                        Actualice el estado y registre la respuesta oficial. Al marcar como
+                        <strong>Resuelta</strong> o <strong>Cerrada</strong> se guardará la fecha de respuesta.
+                    </p>
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <form method="post">
+                        {% csrf_token %}
+                        {% include 'portal/_form_field.html' with field=form.estado %}
+                        {% include 'portal/_form_field.html' with field=form.respuesta %}
+                        {% include 'portal/_form_field.html' with field=form.respondido_por %}
+
+                        <button type="submit" class="btn-dsm-primary w-100 justify-content-center">
+                            <i class="bi bi-save"></i> Guardar cambios
+                        </button>
+                    </form>
+
+                    <div class="mt-4 p-3" style="background: var(--dsm-azul-cielo); border-radius: var(--dsm-radius-sm);">
+                        <div class="small">
+                            <strong><i class="bi bi-info-circle me-1"></i>Flujo recomendado</strong>
+                            <ol class="mb-0 mt-2 ps-3">
+                                <li>Recibida: ingresa el requerimiento.</li>
+                                <li>En Proceso: se está investigando o gestionando.</li>
+                                <li>Resuelta: se entregó una respuesta al ciudadano.</li>
+                                <li>Cerrada: el caso queda archivado.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

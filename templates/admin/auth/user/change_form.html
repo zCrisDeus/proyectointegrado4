@@ -1,0 +1,18 @@
+{% extends "admin/change_form.html" %}
+{% load static %}
+
+{% block extrahead %}
+{{ block.super }}
+<script>
+    window.DSM_ADMIN_CANCEL = {
+        isAdd: {{ add|yesno:"true,false" }},
+        changelistUrl: "{% url 'admin:auth_user_changelist' %}"
+    };
+</script>
+<script src="{% static 'admin/dsm_cancel_confirm.js' %}" defer></script>
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'admin/dsm_admin.css' %}">
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Evaluar Atención – DSM Padre Las Casas{% endblock %}
+
+{% block content %}
+<section class="form-section" style="background: var(--dsm-gris-claro);">
+    <div class="container">
+        <div class="form-container">
+            <div class="text-center mb-4">
+                <div style="width:60px; height:60px; background: var(--dsm-verde-claro); color: var(--dsm-verde-esmeralda); border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 12px;">
+                    <i class="bi bi-star"></i>
+                </div>
+                <h2 data-i18n="survey-title">Encuesta de Satisfacción</h2>
+                <p class="form-subtitle">
+                    <span data-i18n="survey-sub">Evalúe la calidad de la atención recibida.</span><br>
+                    <span class="text-muted small"><i class="bi bi-shield-check"></i> <span data-i18n="survey-anon">Esta encuesta es 100% anónima.</span></span>
+                </p>
+            </div>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                <!-- Establecimiento -->
+                <div class="mb-4">
+                    <label class="form-label"><span data-i18n="survey-label-estab">{{ form.establecimiento.label }}</span></label>
+                    {{ form.establecimiento }}
+                </div>
+
+                <!-- Star Ratings -->
+                {% for field in form %}
+                    {% if field.name in 'trato_personal,tiempo_espera,informacion_recibida,infraestructura,satisfaccion_general' %}
+                    <div class="mb-3">
+                        <label class="form-label">
+                            {% if field.name == 'trato_personal' %}<span data-i18n="survey-label-trato">{{ field.label }}</span>
+                            {% elif field.name == 'tiempo_espera' %}<span data-i18n="survey-label-espera">{{ field.label }}</span>
+                            {% elif field.name == 'informacion_recibida' %}<span data-i18n="survey-label-info">{{ field.label }}</span>
+                            {% elif field.name == 'infraestructura' %}<span data-i18n="survey-label-infra">{{ field.label }}</span>
+                            {% else %}<span data-i18n="survey-label-satisf">{{ field.label }}</span>{% endif %}
+                        </label>
+                        <div class="star-rating-wrapper" data-name="{{ field.html_name }}">
+                            <div class="star-rating-group">
+                                {% for choice in field.field.choices %}
+                                <label class="star-label" data-value="{{ choice.0 }}" title="{{ choice.0 }} estrellas">
+                                    <i class="bi bi-star-fill"></i>
+                                </label>
+                                {% endfor %}
+                            </div>
+                            {% for choice in field.field.choices %}
+                            <input type="radio" name="{{ field.html_name }}" value="{{ choice.0 }}" id="id_{{ field.html_name }}_{{ choice.0 }}" {% if field.value|stringformat:"s" == choice.0|stringformat:"s" %}checked{% endif %} style="display:none;">
+                            {% endfor %}
+                        </div>
+                        {% if field.errors %}
+                        <div class="text-danger small">{{ field.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+
+                <hr class="my-4">
+                <h6 class="text-muted mb-3"><i class="bi bi-person me-2"></i><span data-i18n="survey-section">Datos demográficos (opcional)</span></h6>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label"><span data-i18n="survey-label-edad">{{ form.rango_edad.label }}</span></label>
+                        {{ form.rango_edad }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label"><span data-i18n="survey-label-genero">{{ form.genero.label }}</span></label>
+                        {{ form.genero }}
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <div class="form-check mb-2">
+                            {{ form.pueblo_originario }}
+                            <label class="form-check-label small" for="id_pueblo_originario">
+                                <span data-i18n="survey-label-pueblo">{{ form.pueblo_originario.label }}</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <label class="form-label"><span data-i18n="survey-label-comentario">{{ form.comentario.label }}</span></label>
+                    {{ form.comentario }}
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn-dsm-green w-100">
+                        <i class="bi bi-send"></i> <span data-i18n="survey-submit">Enviar Evaluación</span>
+                    </button>
+                </div>
+
+                <p class="text-muted small text-center mt-3">
+                    <i class="bi bi-shield-check me-1"></i>
+                    <span data-i18n="survey-privacy">Encuesta 100% anónima. Los datos se usan únicamente para mejorar la calidad de atención.</span>
+                </p>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

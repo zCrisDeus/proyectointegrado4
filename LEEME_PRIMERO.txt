@@ -1,0 +1,149 @@
+============================================================
+ PORTAL DSM PADRE LAS CASAS - GUÍA RÁPIDA (ULTRA PORTÁTIL)
+============================================================
+
+1) ARRANCAR
+-----------
+Windows:  haz doble clic en  iniciar.bat
+Mac/Linux: ejecuta          bash iniciar.sh
+
+El script crea el entorno virtual, instala Django desde
+requirements.txt, aplica migraciones y levanta el servidor.
+
+Luego abre:  http://localhost:8000
+
+Para detener el servidor: Ctrl+C en la ventana de la terminal.
+
+
+2) SI COPIAS LA CARPETA A OTRO DISCO / OTRA PC
+----------------------------------------------
+Copia la carpeta COMPLETA ("Proyecto integrado"), no solo el código.
+Incluye db.sqlite3: ahí están los datos y las credenciales.
+
+Si quieres copiar la BD con el servidor encendido, antes ejecuta:
+
+    python manage.py backup_db
+
+Eso crea db_portable.sqlite3. Cópialo y renómbralo a db.sqlite3
+en el destino. Si el servidor está apagado, puedes copiar
+db.sqlite3 directamente.
+
+Requisitos en la PC nueva: Python 3.10 o superior e internet SOLO
+la primera vez (para instalar Django con pip). Después de eso,
+el portal funciona sin internet: Bootstrap, los iconos y la fuente
+Inter están dentro de static/vendor/.
+
+
+3) CREDENCIALES DE PRUEBA
+-------------------------
+Funcionarios:
+  cesfam.conunhueno  /  Conunhueno2026!   (CESFAM Conunhueno)
+  cesfam.barroso     /  Barroso2026!      (CESFAM Barroso)
+  dsm.gestion        /  GestionDSM2026!   (DSM)
+Administrador:
+  admin              /  AdminDSM2026!
+
+
+4) URLS PRINCIPALES
+-------------------
+  Inicio .................. http://localhost:8000/
+  Solicitud OIRS .......... http://localhost:8000/oirs/
+  Encuesta CSAT ........... http://localhost:8000/encuesta/
+  Consultar folio ......... http://localhost:8000/consultar-folio/
+  Login funcionarios ...... http://localhost:8000/funcionarios/login/
+  Dashboard interno ....... http://localhost:8000/funcionarios/dashboard/
+  Bandeja OIRS ............ http://localhost:8000/funcionarios/oirs/
+  Gestión de usuarios ..... http://localhost:8000/funcionarios/usuarios/
+  Health .................. http://localhost:8000/api/health/
+  Admin Django ............ http://localhost:8000/admin/
+
+Folios de ejemplo para consultar: OIRS-202611-A1B2C3,
+OIRS-202611-D4E5F6, CSAT-202611-B1B2B3.
+
+El dashboard incluye indicadores, distribución de satisfacción y
+barras por estado/tipo. La bandeja OIRS permite filtrar, responder
+y exportar a CSV (se abre en Excel). La gestión de usuarios permite
+crear cuentas CESFAM/DSM y activar o desactivar funcionarios.
+
+
+5) COMPROBAR QUE TODO FUNCIONA ANTES DE LA DEMO
+----------------------------------------------
+Con el servidor detenido o encendido, ejecuta:
+
+    python verificar_demo.py
+
+Revisa rutas públicas, las 4 credenciales, rutas privadas, detalle
+de OIRS, línea de seguimiento de folio, la ventana de confirmación
+del administrador, el aviso de demostración y las páginas de error.
+Si todo está OK termina con:
+
+    RESULTADO: todas las verificaciones pasaron correctamente.
+
+
+5.1) AVISO DE DEMOSTRACIÓN Y PÁGINAS DE ERROR
+---------------------------------------------
+Arriba del banner aparece una franja amarilla:
+
+    "Portal en demostración: los datos de solicitudes y
+     encuestas son ficticios."
+
+Sirve para que el cliente no confunda los datos de ejemplo con
+datos reales. Se apaga así:
+
+    set DJANGO_DEMO=0
+    iniciar.bat
+
+Las páginas 404 y 500 tienen el diseño del portal. Para verlas
+durante la demo hay que apagar DEBUG (si no, Django muestra su
+pantalla técnica). En ese caso se sirven los estilos con --insecure:
+
+    set DJANGO_DEBUG=0
+    python manage.py runserver 0.0.0.0:8000 --noreload --insecure
+
+Para la demo normal se puede dejar todo como está (DEBUG=1) y
+la franja amarilla visible.
+
+
+6) ABRIR DESDE OTRA PC DE LA MISMA RED
+-------------------------------------
+El servidor escucha en 0.0.0.0:8000. En otra PC puedes abrir:
+
+    http://<IP-DE-LA-PC-QUE-SIRVE>:8000
+
+La IP local se agrega sola a CSRF_TRUSTED_ORIGINS en settings.py.
+Si usas otro puerto u otro hostname, agrega el origen así:
+
+    set DJANGO_CSRF_ORIGINS=http://192.168.1.50:8000
+    iniciar.bat
+
+En macOS/Linux: export DJANGO_CSRF_ORIGINS=http://192.168.1.50:8000
+
+
+7) DOCUMENTACIÓN PARA LA ENTREGA
+--------------------------------
+La carpeta documentacion/ contiene todo lo que pide la rúbrica:
+
+  README.md ................ mapa de los 8 criterios y qué archivo los cubre
+  00_RESUMEN_EJECUTIVO.md .. resumen de una página
+  01_DOCUMENTACION_FINAL.md  arquitectura, módulos, modelo de datos y flujos
+  02_ESTANDARES_CALIDAD.md . accesibilidad, seguridad y leyes
+  03_PLAN_MANTENCION.md .... respaldos, incidentes y continuidad (20 pts)
+  04_GUION_DEMO.md ......... guion paso a paso de la demo
+  05_RESULTADOS.md ......... métricas y evidencia
+  06_PRESENTACION.md ....... 12 diapositivas con guion
+  07_EXPOSICION_ORAL.md .... exposición de 10 minutos
+  08_DEFENSA_PREGUNTAS.md .. 20 preguntas con respuestas
+  Informe_Final_DSM.docx ... informe consolidado para entregar
+
+Para regenerar el Word (requiere python-docx):
+
+    python documentacion\generar_informe_docx.py
+
+
+8) NOTA
+-------
+runserver es para demostración/desarrollo. Para publicarlo en
+internet de forma real se necesita un despliegue (Gunicorn + Nginx).
+La subida a AWS la realiza el compañero de equipo; este equipo
+mantiene la copia local como respaldo de la presentación.
+============================================================

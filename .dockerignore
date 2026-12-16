@@ -1,0 +1,12 @@
+.venv
+__pycache__
+*.pyc
+*.pyo
+staticfiles
+db_portable.sqlite3
+.git
+.gitignore
+documentacion
+deploy
+*.zip
+*.log

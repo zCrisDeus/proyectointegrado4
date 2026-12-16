@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Acceso Funcionarios – DSM Padre Las Casas{% endblock %}
+
+{% block content %}
+<section class="login-section">
+    <div class="login-card">
+        <div class="login-logo">
+            <div class="logo-icon">
+                <i class="bi bi-shield-lock"></i>
+            </div>
+        </div>
+        <h2 data-i18n="login-title">Acceso Funcionarios</h2>
+        <p class="login-sub" data-i18n="login-sub">Departamento de Salud Municipal – Padre Las Casas</p>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label" for="id_username"><span data-i18n="login-user">Usuario</span></label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                    <input type="text" name="username" id="id_username" class="form-control"
+                           placeholder="Nombre de usuario" autofocus required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="id_password"><span data-i18n="login-pass">Contraseña</span></label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-key"></i></span>
+                    <input type="password" name="password" id="id_password" class="form-control"
+                           placeholder="Contraseña" required>
+                </div>
+            </div>
+
+            {% if form.errors %}
+            <div class="alert alert-dsm alert-danger">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                <span data-i18n="login-error">Usuario o contraseña incorrectos. Intente nuevamente.</span>
+            </div>
+            {% endif %}
+
+            <button type="submit" class="btn-dsm-primary w-100 mt-2">
+                <i class="bi bi-box-arrow-in-right"></i> <span data-i18n="login-submit">Iniciar Sesión</span>
+            </button>
+        </form>
+
+        <div class="demo-credentials mt-4">
+            <div class="demo-credentials-title">
+                <i class="bi bi-info-circle me-1"></i> <span data-i18n="login-demo">Credenciales de prueba (haz clic para rellenar)</span>
+            </div>
+            <div class="demo-credentials-list">
+                <button type="button" class="demo-cred" data-user="admin" data-pass="AdminDSM2026!">
+                    <i class="bi bi-person-gear"></i> <strong>admin</strong> · Administrador
+                </button>
+                <button type="button" class="demo-cred" data-user="cesfam.conunhueno" data-pass="Conunhueno2026!">
+                    <i class="bi bi-hospital"></i> <strong>cesfam.conunhueno</strong> · CESFAM Conunhueno
+                </button>
+                <button type="button" class="demo-cred" data-user="cesfam.barroso" data-pass="Barroso2026!">
+                    <i class="bi bi-hospital"></i> <strong>cesfam.barroso</strong> · CESFAM Barroso
+                </button>
+                <button type="button" class="demo-cred" data-user="dsm.gestion" data-pass="GestionDSM2026!">
+                    <i class="bi bi-buildings"></i> <strong>dsm.gestion</strong> · DSM
+                </button>
+            </div>
+        </div>
+
+        <p class="text-center text-muted small mt-4">
+            <i class="bi bi-shield-check me-1"></i>
+            <span data-i18n="login-restricted">Acceso restringido a personal autorizado del DSM.</span>
+        </p>
+    </div>
+</section>
+
+<script>
+document.querySelectorAll('.demo-cred').forEach(function (boton) {
+    boton.addEventListener('click', function () {
+        document.getElementById('id_username').value = this.dataset.user;
+        document.getElementById('id_password').value = this.dataset.pass;
+        document.getElementById('id_username').focus();
+    });
+});
+</script>
+{% endblock %}

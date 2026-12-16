@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Página no encontrada – DSM Padre Las Casas{% endblock %}
+
+{% block content %}
+<section class="error-page">
+    <div class="container">
+        <div class="error-card">
+            <div class="error-icon"><i class="bi bi-compass"></i></div>
+            <div class="error-code">404</div>
+            <h1>No encontramos esta página</h1>
+            <p>
+                La dirección que ingresó no existe o fue movida.
+                Revise el enlace o vuelva al inicio del portal.
+            </p>
+
+            <div class="error-actions">
+                <a href="{% url 'inicio' %}" class="btn-dsm-primary">
+                    <i class="bi bi-house"></i> Volver al inicio
+                </a>
+                <a href="{% url 'contacto' %}" class="btn-dsm-outline">
+                    <i class="bi bi-telephone"></i> Contacto
+                </a>
+            </div>
+
+            <div class="error-help">
+                ¿Buscaba consultar una solicitud?
+                <a href="{% url 'consultar_folio' %}">Consulte su folio OIRS</a>.
+                <br>
+                Si necesita orientación, llame al
+                <a href="tel:+56452590100">45 2 590 100</a>.
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
