@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+
+{% block title %}Base de datos (Demo) – DSM Padre Las Casas{% endblock %}
+
+{% block content %}
+<section class="dashboard-section" style="background: var(--dsm-gris-claro); min-height: calc(100vh - 200px);">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+            <div>
+                <h2 style="font-weight: 800; color: var(--dsm-azul-oscuro);">
+                    <i class="bi bi-database me-2"></i>Base de datos (modo presentación)
+                </h2>
+                <p class="text-muted mb-0">
+                    Vista de <strong>solo lectura</strong> para demostración. Solo visible para administrador.
+                </p>
+            </div>
+            <a href="{% url 'dashboard_funcionario' %}" class="btn-dsm-outline" style="font-size: 0.85rem; padding: 8px 16px;">
+                <i class="bi bi-arrow-left"></i> Volver al dashboard
+            </a>
+        </div>
+
+        <div class="alert alert-warning d-flex align-items-center" role="alert">
+            <i class="bi bi-eye me-2"></i>
+            <div>Esta pantalla es solo para la presentación. No permite editar ni eliminar registros.</div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            {% for key, label in tablas %}
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="?tabla={{ key }}" class="text-decoration-none">
+                    <div class="stat-card {% if tabla_activa == key %}blue{% else %}green{% endif %}" style="padding: 16px; {% if tabla_activa == key %}outline: 3px solid #0d6efd;{% endif %}">
+                        <div class="stat-number" style="font-size: 1.6rem;">
+                            {% if key == 'oirs' %}{{ conteos.oirs }}{% elif key == 'encuestas' %}{{ conteos.encuestas }}{% elif key == 'establecimientos' %}{{ conteos.establecimientos }}{% elif key == 'programas' %}{{ conteos.programas }}{% elif key == 'noticias' %}{{ conteos.noticias }}{% elif key == 'usuarios' %}{{ conteos.usuarios }}{% endif %}
+                        </div>
+                        <div class="stat-label" style="font-size: 0.8rem;">{{ label }}</div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <h5 class="mb-0" style="font-weight: 700;">
+                        {% for key, label in tablas %}{% if key == tabla_activa %}{{ label }}{% endif %}{% endfor %}
+                    </h5>
+                    <span class="badge text-bg-secondary">
+                        {% if tabla_activa == 'oirs' %}{{ conteos.oirs }}{% elif tabla_activa == 'encuestas' %}{{ conteos.encuestas }}{% elif tabla_activa == 'establecimientos' %}{{ conteos.establecimientos }}{% elif tabla_activa == 'programas' %}{{ conteos.programas }}{% elif tabla_activa == 'noticias' %}{{ conteos.noticias }}{% elif tabla_activa == 'usuarios' %}{{ conteos.usuarios }}{% endif %} registro(s)
+                    </span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped table-hover align-middle" style="font-size: 0.86rem;">
+                        <thead class="table-light">
+                            {% if tabla_activa == 'oirs' %}
+                            <tr>
+                                <th>ID</th><th>Folio</th><th>Tipo</th><th>Estado</th><th>Establecimiento</th><th>Solicitante</th><th>Asunto</th><th>Creación</th><th>Límite</th><th>Respuesta</th>
+                            </tr>
+                            {% elif tabla_activa == 'encuestas' %}
+                            <tr>
+                                <th>ID</th><th>Folio</th><th>Establecimiento</th><th>Trato</th><th>Espera</th><th>Info</th><th>Infra</th><th>General</th><th>Promedio</th><th>Edad</th><th>Género</th><th>Pueblo orig.</th><th>Fecha</th>
+                            </tr>
+                            {% elif tabla_activa == 'establecimientos' %}
+                            <tr>
+                                <th>ID</th><th>Nombre</th><th>Tipo</th><th>Dirección</th><th>Teléfono</th><th>Email</th><th>SAR</th><th>Activo</th>
+                            </tr>
+                            {% elif tabla_activa == 'programas' %}
+                            <tr>
+                                <th>ID</th><th>Nombre</th><th>Público objetivo</th><th>Ícono</th><th>Activo</th>
+                            </tr>
+                            {% elif tabla_activa == 'noticias' %}
+                            <tr>
+                                <th>ID</th><th>Título</th><th>Fecha publicación</th><th>Destacada</th><th>Activa</th>
+                            </tr>
+                            {% elif tabla_activa == 'usuarios' %}
+                            <tr>
+                                <th>ID</th><th>Usuario</th><th>Nombre</th><th>Email</th><th>Rol</th><th>Establecimiento</th><th>Activo</th><th>Staff</th><th>Superuser</th><th>Último acceso</th>
+                            </tr>
+                            {% endif %}
+                        </thead>
+                        <tbody>
+                            {% if tabla_activa == 'oirs' %}
+                                {% for o in objetos %}
+                                <tr>
+                                    <td>{{ o.id }}</td>
+                                    <td><strong>{{ o.folio }}</strong></td>
+                                    <td>{{ o.get_tipo_display }}</td>
+                                    <td><span class="badge text-bg-{% if o.estado == 'RECIBIDA' %}warning{% elif o.estado == 'EN_PROCESO' %}primary{% elif o.estado == 'RESUELTA' %}success{% else %}secondary{% endif %}">{{ o.get_estado_display }}</span></td>
+                                    <td>{{ o.establecimiento|default:"-" }}</td>
+                                    <td>{{ o.nombre_solicitante }}</td>
+                                    <td>{{ o.asunto|truncatechars:45 }}</td>
+                                    <td>{{ o.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                                    <td>{{ o.fecha_limite|date:"d/m/Y"|default:"-" }}</td>
+                                    <td>{% if o.respuesta %}<span class="text-success">Sí</span>{% else %}<span class="text-muted">No</span>{% endif %}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="10" class="text-center text-muted py-4">Sin registros.</td></tr>
+                                {% endfor %}
+
+                            {% elif tabla_activa == 'encuestas' %}
+                                {% for e in objetos %}
+                                <tr>
+                                    <td>{{ e.id }}</td>
+                                    <td><strong>{{ e.folio }}</strong></td>
+                                    <td>{{ e.establecimiento|default:"-" }}</td>
+                                    <td>{{ e.trato_personal }}</td>
+                                    <td>{{ e.tiempo_espera }}</td>
+                                    <td>{{ e.informacion_recibida }}</td>
+                                    <td>{{ e.infraestructura }}</td>
+                                    <td><strong>{{ e.satisfaccion_general }}</strong></td>
+                                    <td>{{ e.promedio|floatformat:1 }}</td>
+                                    <td>{{ e.rango_edad|default:"-" }}</td>
+                                    <td>{{ e.get_genero_display|default:"-" }}</td>
+                                    <td>{% if e.pueblo_originario %}Sí{% else %}No{% endif %}</td>
+                                    <td>{{ e.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="13" class="text-center text-muted py-4">Sin registros.</td></tr>
+                                {% endfor %}
+
+                            {% elif tabla_activa == 'establecimientos' %}
+                                {% for s in objetos %}
+                                <tr>
+                                    <td>{{ s.id }}</td>
+                                    <td><strong>{{ s.nombre }}</strong></td>
+                                    <td>{{ s.get_tipo_display }}</td>
+                                    <td>{{ s.direccion }}</td>
+                                    <td>{{ s.telefono|default:"-" }}</td>
+                                    <td>{{ s.email|default:"-" }}</td>
+                                    <td>{% if s.tiene_sar %}Sí{% else %}No{% endif %}</td>
+                                    <td>{% if s.activo %}<span class="text-success">Sí</span>{% else %}<span class="text-danger">No</span>{% endif %}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="8" class="text-center text-muted py-4">Sin registros.</td></tr>
+                                {% endfor %}
+
+                            {% elif tabla_activa == 'programas' %}
+                                {% for p in objetos %}
+                                <tr>
+                                    <td>{{ p.id }}</td>
+                                    <td><strong>{{ p.nombre }}</strong></td>
+                                    <td>{{ p.publico_objetivo|default:"-" }}</td>
+                                    <td><i class="bi {{ p.icono }}"></i> {{ p.icono }}</td>
+                                    <td>{% if p.activo %}<span class="text-success">Sí</span>{% else %}<span class="text-danger">No</span>{% endif %}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="5" class="text-center text-muted py-4">Sin registros.</td></tr>
+                                {% endfor %}
+
+                            {% elif tabla_activa == 'noticias' %}
+                                {% for n in objetos %}
+                                <tr>
+                                    <td>{{ n.id }}</td>
+                                    <td><strong>{{ n.titulo }}</strong></td>
+                                    <td>{{ n.fecha_publicacion|date:"d/m/Y H:i" }}</td>
+                                    <td>{% if n.destacada %}Sí{% else %}No{% endif %}</td>
+                                    <td>{% if n.activa %}<span class="text-success">Sí</span>{% else %}<span class="text-danger">No</span>{% endif %}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="5" class="text-center text-muted py-4">Sin registros.</td></tr>
+                                {% endfor %}
+
+                            {% elif tabla_activa == 'usuarios' %}
+                                {% for u in objetos %}
+                                <tr>
+                                    <td>{{ u.id }}</td>
+                                    <td><strong>{{ u.username }}</strong></td>
+                                    <td>{{ u.get_full_name|default:"-" }}</td>
+                                    <td>{{ u.email|default:"-" }}</td>
+                                    <td>
+                                        {% if u.is_superuser %}Administrador (superuser)
+                                        {% elif u.perfil %}{{ u.perfil.get_rol_display }}
+                                        {% else %}-{% endif %}
+                                    </td>
+                                    <td>{% if u.perfil and u.perfil.establecimiento %}{{ u.perfil.establecimiento.nombre }}{% else %}-{% endif %}</td>
+                                    <td>{% if u.is_active %}<span class="text-success">Sí</span>{% else %}<span class="text-danger">No</span>{% endif %}</td>
+                                    <td>{% if u.is_staff %}Sí{% else %}No{% endif %}</td>
+                                    <td>{% if u.is_superuser %}Sí{% else %}No{% endif %}</td>
+                                    <td>{{ u.last_login|date:"d/m/Y H:i"|default:"-" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="10" class="text-center text-muted py-4">Sin registros.</td></tr>
+                                {% endfor %}
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="text-muted small mt-3 mb-0">
+                    <i class="bi bi-shield-lock me-1"></i> Acceso restringido al superusuario. Los datos sensibles (contraseñas) no se muestran.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

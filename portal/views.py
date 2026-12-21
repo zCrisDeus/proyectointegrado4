@@ -467,6 +467,54 @@ def usuario_toggle(request, pk):
     return redirect('usuarios_lista')
 
 
+# --- Vista de base de datos (solo presentación / admin) ---
+@login_required
+@user_passes_test(_solo_superusuario, login_url='login_funcionario')
+def base_datos_demo(request):
+    """Vista de solo lectura de la base de datos para demostración (solo admin)."""
+    tabla = request.GET.get('tabla', 'oirs')
+    tablas = [
+        ('oirs', 'Solicitudes OIRS'),
+        ('encuestas', 'Encuestas CSAT'),
+        ('establecimientos', 'Establecimientos'),
+        ('programas', 'Programas'),
+        ('noticias', 'Noticias'),
+        ('usuarios', 'Usuarios'),
+    ]
+    tablas_validas = {k for k, _ in tablas}
+    if tabla not in tablas_validas:
+        tabla = 'oirs'
+
+    objetos = []
+    if tabla == 'oirs':
+        objetos = SolicitudOIRS.objects.select_related('establecimiento').order_by('-fecha_creacion')
+    elif tabla == 'encuestas':
+        objetos = EncuestaSatisfaccion.objects.select_related('establecimiento').order_by('-fecha_creacion')
+    elif tabla == 'establecimientos':
+        objetos = Establecimiento.objects.all().order_by('nombre')
+    elif tabla == 'programas':
+        objetos = Programa.objects.all().order_by('nombre')
+    elif tabla == 'noticias':
+        objetos = Noticia.objects.all().order_by('-fecha_publicacion')
+    elif tabla == 'usuarios':
+        objetos = User.objects.select_related('perfil', 'perfil__establecimiento').order_by('username')
+
+    conteos = {
+        'oirs': SolicitudOIRS.objects.count(),
+        'encuestas': EncuestaSatisfaccion.objects.count(),
+        'establecimientos': Establecimiento.objects.count(),
+        'programas': Programa.objects.count(),
+        'noticias': Noticia.objects.count(),
+        'usuarios': User.objects.count(),
+    }
+    return render(request, 'portal/db_demo.html', {
+        'tabla_activa': tabla,
+        'tablas': tablas,
+        'objetos': objetos,
+        'conteos': conteos,
+    })
+
+
 # --- Gestión de solicitudes OIRS ---
 @login_required
 @user_passes_test(_es_funcionario, login_url='login_funcionario')

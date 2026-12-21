@@ -28,6 +28,7 @@ urlpatterns = [
     path('funcionarios/usuarios/nuevo/', views.usuario_crear, name='usuario_crear'),
     path('funcionarios/usuarios/<int:pk>/editar/', views.usuario_editar, name='usuario_editar'),
     path('funcionarios/usuarios/<int:pk>/activar/', views.usuario_toggle, name='usuario_toggle'),
+    path('funcionarios/base-datos/', views.base_datos_demo, name='base_datos_demo'),
     path('funcionarios/oirs/', views.oirs_lista, name='oirs_lista'),
     path('funcionarios/oirs/exportar/', views.oirs_exportar, name='oirs_exportar'),
     path('funcionarios/oirs/<int:pk>/', views.oirs_detalle, name='oirs_detalle'),
